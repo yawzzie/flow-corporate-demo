@@ -37,7 +37,7 @@ body.fc #fcMain, body.fc #fcPage { background: var(--canvas); }
 .flang { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #f1f3f6; }
 .flang button { height: 30px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 12.5px; font-weight: 600; }
 .flang button:hover { color: var(--ink); } .flang button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(17, 27, 46, .08); }
-@media (min-width: 901px) { .fctop .tlang { display: none; } }
+
 body.mini .flang { display: none; }
 
 /* ---------- top bar ---------- */
@@ -178,3 +178,7 @@ body.fc .top { height: var(--topb); background: #fff; }
 @media (max-width: 1080px) and (hover: none), (max-width: 900px) { .seg button { height: 40px; } .fb.sm { height: 40px; } .fb.sm.only { width: 40px; } .pfoot .fb.only { width: 44px; height: 44px; } }
 @media (max-width: 1100px) and (min-width: 761px) { .sto-row { grid-template-columns: 20px minmax(110px, 1fr) 86px 92px 108px 88px 76px; gap: 0 10px; padding: 12px 16px; } }
 .ngroup.line { height: 1px; padding: 0; margin: 12px 10px; background: var(--line); }
+
+/* the logo block: the WFC mark only, centred on the two lines beside it */
+.fcco { padding: 0 16px; gap: 12px; } .fcco .colo.img { height: 30px; max-width: 76px; } .fcco .colo.img img { height: 30px; max-width: 76px; } .fcco div { display: grid; gap: 1px; } .fcco b { font-size: 14px; line-height: 1.2; } .fcco small { font-size: 11.5px; line-height: 1.2; }
+.tlang span { font-size: 13px; font-weight: 650; color: var(--ink-2); }

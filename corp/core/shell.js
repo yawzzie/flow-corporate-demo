@@ -69,7 +69,7 @@
   /* ---------- side menu ---------- */
   const hex = (c) => (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? c : '');      // the colour may come from a file: only a colour code is used, never url(...)
   const brandStyle = () => { const b = db.settings().company || {}, c = hex(b.color); return { '--brand': c || '#1737ad', '--brand2': hex(b.color2) || c || '#3d8bff' }; };
-  function logo(cls) { const c = db.settings().company || {}; return c.logo ? h('span', { class: (cls || 'colo') + ' img' }, h('img', { src: c.logo, alt: '' })) : h('span', { class: cls || 'colo', style: brandStyle() }, h('span', { raw: ui.initials(c.name || 'F') })); }
+  function logo(cls) { const c = db.settings().company || {}, b = FC.edition.brand || {}, pic = cls === undefined && b.mark && c.logo === b.logo ? b.mark : c.logo; return pic ? h('span', { class: (cls || 'colo') + ' img' }, h('img', { src: pic, alt: '' })) : h('span', { class: cls || 'colo', style: brandStyle() }, h('span', { raw: ui.initials(c.name || 'F') })); }
   /* the menus are drawn again after every step: whoever moves with the keyboard stays on the same button */
   const nameOf = (b) => b.getAttribute('aria-label') || (b.querySelector('span') || b).textContent;
   const navOpen = () => FC.pref('navOpen', {}) || {};
@@ -92,10 +92,7 @@
     }));
     const old = side.querySelector('.fcnav'), y = old ? old.scrollTop : 0;
     side.replaceChildren(
-      h('div', { class: 'fcco' }, logo(), h('div', {}, h('b', { raw: c.short || c.name || 'My company' }), h('small', { raw: FC.edition.name }))), nav,
-      h('div', { class: 'fcfoot' },
-        h('div', { class: 'flang', role: 'group', 'aria-label': 'Language' }, [['en', 'EN'], ['ms', 'BM'], ['zh', '中']].map(([id, n]) => h('button', { type: 'button', class: FC.lang() === id ? 'on' : '', 'aria-pressed': String(FC.lang() === id), onclick: () => FC.setLang(id) }, h('span', { raw: n })))),
-        h('div', { class: 'fcby' }, h('span', {}, FC.edition.by))));
+      h('div', { class: 'fcco' }, logo(), h('div', {}, h('b', { raw: c.short || c.name || 'My company' }), h('small', { raw: FC.edition.name }))), nav);
     nav.scrollTop = y;
     // top bar
     const waiting = FC.approvals.waiting().length, fresh = notices().filter((n) => !n.seen && (n.weight == null || n.weight >= 70)).length;
