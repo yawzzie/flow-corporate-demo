@@ -1,0 +1,199 @@
+/* Flow Corporate: the frame around every module (side menu, top bar, search, notices, the phone's tab bar) and the addresses (#/sales/quotes).
+   A module registers itself with FC.module(); nothing here knows what a module does. Switching a module off in Admin removes it everywhere. */
+(function (root) {
+  'use strict';
+  const FC = root.FC, { h, icon, T, db, ui } = FC;
+  const doc = root.document, $ = (s) => doc.querySelector(s);
+  const modules = {}, actions = [], openers = {}, finders = [];
+  let route = { mod: 'home', page: '', arg: '' }, openMod = '';
+
+  /* ---------- what modules hand in ---------- */
+  // { id, name, icon, need, pages: [{ id, name, icon, need, render(arg), badge(), hidden }] }
+  // a module may hand in its pages from two files: they are put together in the order of "o"
+  const module_ = (m) => { const had = modules[m.id]; modules[m.id] = Object.assign({}, had, m, { pages: (had ? had.pages : []).concat(m.pages || []).sort(FC.by((p) => p.o || 50)) }); };
+  const action = (a) => actions.push(a);                    // { name, icon, module, need, run, hint }: the New menu and the search box
+  const opener = (c, f) => { openers[c] = f; };             // how a record of this kind is shown
+  const open = (c, id) => { const k = c || db.COLLECTIONS.find((x) => db.get(x, id)); if (openers[k]) openers[k](id); };      // no kind given: the record is looked up by its id
+  const finder = (f) => finders.push(f);                    // (words) => [{ name, sub, icon, run }]
+
+  const list = () => FC.edition.modules.map((id) => modules[id]).filter((m) => m && FC.sees(m.id, m.need || 'own'));
+  const pagesOf = (m) => m.pages.filter((p) => !p.hidden && FC.can(m.id, p.need || m.need || 'own') && (!p.show || p.show()));
+  const allActions = () => actions.filter((a) => FC.sees(a.module, a.need || 'own'));
+
+  /* ---------- addresses ---------- */
+  const plain = (t) => { try { return decodeURIComponent(t); } catch (e) { return t; } };      // a broken address (#/%) opens the "not available" page instead of stopping the app
+  const parse = (hash) => { const p = String(hash || '').replace(/^#\/?/, '').split('/').map(plain); return { mod: p[0] || 'home', page: p[1] || '', arg: p[2] || '' }; };
+  function go(to) { const hash = '#/' + to; if (root.location.hash === hash) render(true); else root.location.hash = hash; }
+  function resolve(r) {
+    const m = modules[r.mod];
+    if (!m || !FC.sees(m.id, m.need || 'own')) return null;
+    const pages = m.pages.filter((p) => FC.can(m.id, p.need || m.need || 'own') && (!p.show || p.show()));
+    return { m, p: pages.find((p) => p.id === r.page) || (r.page ? null : pages[0]) };
+  }
+
+  let shown = '';
+  function render(top) {
+    const r = resolve(route), box = $('#fcPage'), key = route.mod + '/' + route.page + '/' + route.arg;
+    const y = root.scrollY;
+    doc.body.classList.remove('menu');
+    if (!r || !r.p) {
+      tool('');
+      box.textContent = ''; box.append(ui.page({ title: 'This page is not available' }, ui.card(null, {}, ui.empty({ icon: 'lock', title: T('{who} can\'t open this page', { who: (FC.me() || {}).name || '' }), text: 'The module may be switched off, or this role may not see it. Admin > Roles decides who sees what.', action: ui.btn('Go to Home', { kind: 'primary', onclick: () => go('home') }) }))));
+      paintNav(); return;
+    }
+    if (r.p.tool) { box.textContent = ''; tool(r.p.tool, r.p); } else {
+      tool('');
+      let node;
+      try { node = r.p.render(route.arg); } catch (e) { console.error(e); node = ui.page({ title: r.p.name }, ui.note('bad', 'Something went wrong on this page. Reload, or reset the demo data in Admin.')); }
+      if (shown === key && node.classList) node.style.animation = 'none';
+      box.textContent = ''; box.append(node);
+    }
+    const changed = shown !== key; shown = key;
+    doc.title = `${T(r.p.name || r.m.name)} – ${FC.edition.name}`;
+    paintNav();
+    if (changed || top) { if (changed) root.scrollTo(0, 0); } else root.scrollTo(0, y);
+  }
+
+  /* the original claim, leave and name card tools live on the same page: shown when their address is open */
+  let toolNow = '';
+  function tool(name, p) {
+    const main = $('#fcClassic'); if (!main) return;
+    doc.body.classList.toggle('tool', !!name); main.hidden = !name; $('#fcPage').hidden = !!name;
+    if (name && name !== toolNow) { const b = $({ claim: '#tabClaim', leave: '#tabLeave', cards: '#tabCards' }[name]); if (b) b.click(); }
+    // the form starts with the name of whoever is looking (a name typed by hand is left alone)
+    if (name) { const me = FC.me(), all = db.all('employees').map((e) => e.name); ['#claimant', '#lName'].forEach((id) => { const i = $(id); if (i && me && i.value !== me.name && (!i.value || all.includes(i.value))) { i.value = me.name; i.dispatchEvent(new Event('input', { bubbles: true })); } }); }
+    if (name) { const t = $('#fcToolbar'); t.textContent = ''; t.append(h('h1', {}, p.name), ui.btn(p.backName || 'Back', { icon: 'back', small: true, onclick: () => go(p.backTo || 'home') })); }
+    toolNow = name;
+  }
+
+  /* ---------- side menu ---------- */
+  const hex = (c) => (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(c) ? c : '');      // the colour may come from a file: only a colour code is used, never url(...)
+  const brandStyle = () => { const b = db.settings().company || {}, c = hex(b.color); return { '--brand': c || '#1737ad', '--brand2': hex(b.color2) || c || '#3d8bff' }; };
+  function logo(cls) { const c = db.settings().company || {}; return c.logo ? h('span', { class: (cls || 'colo') + ' img' }, h('img', { src: c.logo, alt: '' })) : h('span', { class: cls || 'colo', style: brandStyle() }, h('span', { raw: ui.initials(c.name || 'F') })); }
+  /* the menus are drawn again after every step: whoever moves with the keyboard stays on the same button */
+  const nameOf = (b) => b.getAttribute('aria-label') || (b.querySelector('span') || b).textContent;
+  function paintNav() {
+    const was = doc.activeElement, box = was && was.matches('button') ? ['#fcSide', '#fcTop', '#fcTabs'].map($).find((x) => x && x.contains(was)) : null, name = box ? nameOf(was).replace(/\d+/g, '') : '';
+    drawNav();
+    if (box) { const b = Array.from(box.querySelectorAll('button')).find((x) => nameOf(x).replace(/\d+/g, '') === name); if (b) b.focus({ preventScroll: true }); }
+  }
+  function drawNav() {
+    const side = $('#fcSide'), c = db.settings().company || {}, me = FC.me();
+    const mods = list(), G = FC.edition.groups || [], inG = G.flatMap((g) => g[1]), order = G.flatMap(([label, ids]) => { const l = ids.map((id) => mods.find((m) => m.id === id)).filter(Boolean); return l.length ? [{ head: label }].concat(l) : []; }).concat(mods.filter((m) => !inG.includes(m.id)));
+    const nav = h('nav', { class: 'fcnav', 'aria-label': 'Modules' }, order.map((m) => {
+      if (m.head) return h('div', { class: 'ngroup' }, m.head);
+      const pages = pagesOf(m), solo = pages.length < 2, on = route.mod === m.id, isOpen = !solo && (openMod ? openMod === m.id : on);
+      const badge = m.badge ? m.badge() : 0;
+      return h('div', { class: 'nm' + (on ? ' on' : '') + (isOpen ? ' open' : '') + (solo ? ' solo' : '') },
+        h('button', { type: 'button', title: m.name, 'aria-expanded': solo ? null : String(isOpen), onclick: () => { if (solo) { go(m.id + (pages[0] && pages[0].id ? '/' + pages[0].id : '')); return; } if (isOpen && on) { openMod = openMod === '-' ? '' : '-'; paintNav(); return; } openMod = ''; go(m.id + '/' + pages[0].id); } }, icon(m.icon), h('span', {}, m.name), badge ? h('b', { class: 'nbadge hot' }, String(badge)) : null, solo ? null : icon('chev', 'chev' + (badge ? ' tight' : ''))),
+        solo ? null : h('div', { class: 'nsub' }, pages.map((p) => { const n = p.badge ? p.badge() : 0, cur = on && (route.page ? route.page === p.id : p === pages[0]); return h('button', { type: 'button', class: cur ? 'on' : '', 'aria-current': cur ? 'page' : null, onclick: () => go(`${m.id}/${p.id}`) }, h('span', {}, p.name), n ? h('b', { class: 'nbadge' }, String(n)) : null); })));
+    }));
+    const old = side.querySelector('.fcnav'), y = old ? old.scrollTop : 0;
+    side.replaceChildren(
+      h('div', { class: 'fcco' }, logo(), h('div', {}, h('b', { raw: c.short || c.name || 'My company' }), h('small', { raw: FC.edition.name }))), nav,
+      h('div', { class: 'fcfoot' },
+        h('div', { class: 'flang', role: 'group', 'aria-label': 'Language' }, [['en', 'EN'], ['ms', 'BM'], ['zh', '中']].map(([id, n]) => h('button', { type: 'button', class: FC.lang() === id ? 'on' : '', 'aria-pressed': String(FC.lang() === id), onclick: () => FC.setLang(id) }, h('span', { raw: n })))),
+        h('div', { class: 'fcby' }, h('span', {}, FC.edition.by))));
+    nav.scrollTop = y;
+    // top bar
+    const waiting = FC.approvals.waiting().length, fresh = notices().filter((n) => !n.seen && (n.weight == null || n.weight >= 70)).length;
+    $('#fcTop').replaceChildren(
+      h('button', { class: 'tbtn', type: 'button', 'aria-label': 'Menu', title: 'Menu', onclick: () => { if (root.matchMedia('(max-width: 900px)').matches) doc.body.classList.toggle('menu'); else { doc.body.classList.toggle('mini'); FC.setPref('mini', doc.body.classList.contains('mini')); } } }, icon('panel')),
+      (() => { const r = resolve(route); if (!r || !r.p) return null; const sub = r.p.name && r.p.name !== r.m.name && r.m.pages.length > 1; return h('nav', { class: 'crumb', 'aria-label': 'You are here' }, sub ? h('button', { type: 'button', onclick: () => go(r.m.id) }, r.m.name) : h('b', {}, r.m.name), sub ? h('span', { class: 'sep', 'aria-hidden': 'true' }, '/') : null, sub ? h('b', {}, r.p.name) : null); })(),
+      h('button', { class: 'fcsearch', type: 'button', onclick: () => command() }, icon('search'), h('span', { class: 'wide' }, 'Search or jump to anything'), h('span', { class: 'narrow' }, 'Search'), h('kbd', { raw: 'Ctrl K' })),
+      h('span', { class: 'topsp' }),
+      FC.sees('assistant') ? h('button', { class: 'tbtn ask', type: 'button', title: 'Ask Flow', 'aria-label': 'Ask Flow', onclick: () => go('assistant') }, icon('spark'), h('span', {}, 'Ask Flow')) : null,
+      h('button', { class: 'tbtn new', type: 'button', title: 'New', 'aria-label': 'New', onclick: (e) => createMenu(e.currentTarget) }, icon('plus'), h('span', {}, 'New')),
+      h('button', { class: 'tbtn tlang', type: 'button', title: 'Language', 'aria-label': 'Language', onclick: (e) => langMenu(e.currentTarget) }, h('span', { raw: { en: 'EN', ms: 'BM', zh: '中' }[FC.lang()] })),
+      h('button', { class: 'tbtn', type: 'button', title: 'Notices', 'aria-label': T('Notices') + (fresh ? ` (${fresh})` : ''), onclick: bell }, icon('bell'), fresh ? h('b', { class: 'dot' }, String(Math.min(fresh, 99))) : null),
+      h('button', { class: 'viewas', type: 'button', title: 'Viewing as', 'aria-label': T('Viewing as') + ' ' + (me ? me.name : ''), onclick: (e) => whoMenu(e.currentTarget) }, ui.avatar(me ? me.id : '?', 'sm'), h('span', {}, h('b', { raw: me ? me.short || me.name.split(' ')[0] : '' }), h('small', {}, me ? FC.roles()[me.role].name : '')), icon('down')));
+    // the phone's tab bar
+    const tab = (id, name, ic, on, n, cls) => h('button', { type: 'button', class: (on ? 'on ' : '') + (cls || ''), 'aria-label': name, onclick: id }, icon(ic), cls ? null : h('span', {}, name), n ? h('b', { class: 'dot' }, String(n)) : null);
+    $('#fcTabs').replaceChildren(tab(() => go('home'), 'Home', 'home', route.mod === 'home' && route.page !== 'approvals'), tab(() => go('home/approvals'), 'Approvals', 'check', route.page === 'approvals', waiting), tab((e) => createMenu(e.currentTarget), 'New', 'plus', false, 0, 'plus'), FC.sees('assistant') ? tab(() => go('assistant'), 'Ask Flow', 'spark', route.mod === 'assistant') : tab(() => go('home/tasks'), 'Tasks', 'task', route.page === 'tasks'), tab(() => doc.body.classList.add('menu'), 'Menu', 'menu', false));
+  }
+
+  const createMenu = (a) => ui.menu(a, [{ head: 'New' }].concat(allActions().map((x) => ({ name: x.name, icon: x.icon, sub: x.hint, run: x.run }))), { two: true });
+  const langMenu = (a) => ui.menu(a, [['en', 'English'], ['ms', 'Bahasa Malaysia'], ['zh', '中文']].map(([id, name]) => ({ raw: name, on: FC.lang() === id, run: () => FC.setLang(id) })));
+  function whoMenu(a) {
+    const st = db.settings(), me = FC.me();
+    const item = (id, name, ic) => { const b = $(id); return b && !b.hidden ? { name, icon: ic, run: () => b.click() } : null; };
+    const cast = (st.cast || []).map((id) => db.get('employees', id)).filter(Boolean);
+    ui.menu(a, [
+      st.demo ? { head: 'See Flow as…' } : null,
+      ...(st.demo ? cast.map((e) => ({ raw: e.name, sub: T(e.position), node: ui.avatar(e.id, 'sm'), on: me && e.id === me.id, run: () => become(e.id) })) : []),
+      st.demo ? '-' : null,
+      st.demo ? { name: 'Use my logo', icon: 'upload', run: () => FC.demo.brand() } : null, st.demo ? { name: 'Reset the demo', icon: 'refresh', run: () => FC.demo.reset() } : null, st.demo ? '-' : null,
+      item('#btnWallet', 'My receipts', 'receipt'), item('#btnRemind', 'Claim reminders', 'bell'), item('#btnInstall', 'Put Flow on my phone', 'phone'), item('#btnSettings', 'Claim tool settings', 'gear'),
+      FC.can('admin', 'view') ? { name: 'Company settings', icon: 'building', run: () => go('admin') } : null,
+      { name: 'Leave this session', icon: 'out', run: () => $('#btnSignOut').click() },
+    ]);
+  }
+  function become(id) {
+    FC.setPref('user', id); ui.closeAll(); openMod = '';
+    const e = db.get('employees', id);
+    const r = resolve(route); if (!r || !r.p) { route = { mod: 'home', page: '', arg: '' }; root.history.replaceState(null, '', '#/home'); }
+    shown = ''; render(); ui.toast(T('You now see what {who} sees', { who: e.name }), { icon: 'eye' });
+  }
+
+  /* ---------- notices: early warnings and approvals, one list ---------- */
+  function notices() {
+    const seen = new Set(FC.pref('seen', []));
+    const a = FC.approvals.waiting().map((x) => ({ id: 'ap:' + x.id, tone: 'go', icon: 'check', title: x.title, text: T('Waiting for your approval'), go: 'home/approvals' }));
+    return a.concat(FC.allAlerts()).map((x) => Object.assign({ seen: seen.has(x.id) }, x));
+  }
+  function bell() {
+    const l = notices(), mixed = l.some((n) => n.seen);      // all new: no need to say it on every line
+    ui.panel({ title: 'Notices', live: false,
+      body: (api) => (l.length ? h('div', { class: 'ilist' }, l.slice(0, 30).map((n) => h('button', { class: 'irow', type: 'button', onclick: () => { api.close(); run(n); } }, h('span', { class: 'iic ' + (n.tone || '') }, icon(n.icon || 'bell')), h('div', {}, h('b', { raw: n.title }), n.text ? h('small', { raw: n.text }) : null), n.seen || !mixed ? null : h('span', { class: 'pill go' }, 'New')))) : ui.empty({ icon: 'check', title: 'Nothing needs you', text: 'Flow keeps watching and tells you here.' })),
+      onclose: () => { FC.setPref('seen', FC.uniq(l.map((n) => n.id))); paintNav(); } });
+  }
+  const run = (n) => { if (n.run) n.run(); else if (n.go) go(n.go); };
+
+  /* ---------- search box: pages, actions, records, or a question ---------- */
+  function command(start) {
+    let sel = 0, items = [];
+    const d = h('dialog', { class: 'cmd', 'aria-label': 'Search' }), inp = h('input', { type: 'text', placeholder: 'Type a name, a number or a question', 'aria-label': 'Search', value: start || '', autocomplete: 'off', spellcheck: 'false' }), out = h('div', { class: 'cmdlist', role: 'listbox' });
+    const close = () => { d.close(); d.remove(); };
+    const pick = (i) => { const x = items[i]; if (!x) return; close(); x.run(); };
+    const ask = (q) => ({ name: T('Ask Flow: “{q}”', { q }), icon: 'spark', kind: T('Question'), run: () => { FC.ask.start(q); go('assistant'); } });
+    function paint() {
+      const q = FC.norm(inp.value), words = q.split(' ').filter(Boolean), hit = (t) => words.every((w) => FC.norm(t).includes(w));
+      const pages = list().flatMap((m) => pagesOf(m).map((p) => ({ name: T(p.name || m.name), sub: pagesOf(m).length > 1 ? T(m.name) : '', icon: p.icon || m.icon, kind: T('Page'), find: `${m.name} ${p.name} ${T(m.name)} ${T(p.name)} ${p.also || ''}`, run: () => go(m.id + (p.id ? '/' + p.id : '')) })));
+      const acts = allActions().map((a) => ({ name: T(a.name), icon: a.icon, kind: T('New'), find: `${a.name} ${T(a.name)} new create add`, run: a.run }));
+      const isQ = /\?$/.test(q) || /^(how|what|who|which|when|why|show|berapa|siapa|apa|bila|mana|谁|多少|什么)/.test(q);
+      if (!q) items = pages.slice(0, 7).concat(acts.slice(0, 5));
+      else {
+        const recs = finders.flatMap((f) => { try { return f(words, hit) || []; } catch (e) { return []; } }).slice(0, 14);
+        items = [].concat(isQ && FC.sees('assistant') ? [ask(inp.value.trim())] : [], pages.filter((p) => hit(p.find)).slice(0, 5), acts.filter((a) => hit(a.find)).slice(0, 4), recs, !isQ && FC.sees('assistant') ? [ask(inp.value.trim())] : []);
+      }
+      sel = FC.clamp(sel, 0, Math.max(0, items.length - 1));
+      out.replaceChildren(...items.map((x, i) => { const b = h('button', { type: 'button', role: 'option', 'aria-selected': String(i === sel), class: i === sel ? 'on' : '', onclick: () => pick(i), onpointermove: () => { if (sel !== i) { sel = i; mark(); } } }, icon(x.icon || 'doc'), h('span', {}, h('b', { raw: x.name }), x.sub ? h('small', { raw: x.sub }) : null), h('em', { raw: x.kind || '' })); return b; }));
+    }
+    const mark = () => Array.from(out.children).forEach((b, i) => { b.classList.toggle('on', i === sel); b.setAttribute('aria-selected', String(i === sel)); if (i === sel) b.scrollIntoView({ block: 'nearest' }); });
+    inp.addEventListener('input', () => { sel = 0; paint(); });
+    inp.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % items.length; mark(); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + items.length) % items.length; mark(); } else if (e.key === 'Enter') { e.preventDefault(); pick(sel); } });
+    d.append(h('div', { class: 'cmdin' }, icon('search'), inp), out, h('div', { class: 'cmdfoot' }, h('span', {}, 'Arrow keys to move'), h('span', {}, 'Enter to open'), h('span', {}, 'Esc to close')));
+    d.addEventListener('click', (e) => { if (e.target === d) close(); }); d.addEventListener('close', () => d.remove());
+    doc.body.append(d); d.showModal(); paint(); inp.focus();
+  }
+
+  /* ---------- start ---------- */
+  let started = false;
+  function start() {
+    if (started) return; started = true;
+    doc.body.classList.toggle('mini', !!FC.pref('mini', false));
+    route = parse(root.location.hash);
+    if (!root.location.hash) root.history.replaceState(null, '', '#/home');
+    root.addEventListener('hashchange', () => { route = parse(root.location.hash); ui.closeAll(); openMod = ''; render(); });
+    doc.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!doc.querySelector('dialog.cmd')) command(); } if (e.key === 'Escape') doc.body.classList.remove('menu'); });
+    $('#fcScrim').addEventListener('click', () => doc.body.classList.remove('menu'));
+    let queued = 0;
+    FC.on('change', () => { if (!queued) queued = root.requestAnimationFrame(() => { queued = 0; if (!toolNow) render(); else paintNav(); }); });
+    root.matchMedia('(max-width: 760px)').addEventListener('change', () => { if (!toolNow) render(); });
+    FC.on('storage-full', () => ui.toast('This browser has run out of space. Reset the demo or remove some pictures.', { tone: 'bad', ms: 8000 }));
+    render();
+    FC.emit('started');
+  }
+
+  Object.assign(FC, { modules, module: module_, action, opener, open, finder, go, start, command, notices, allActions, runNotice: run, become, logo, brandStyle, refresh: () => { shown = ''; if (started) render(); }, route: () => route, list, started: () => started });
+})(window);

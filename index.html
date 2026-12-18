@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow Corporate</title>
+<meta name="description" content="Flow Corporate, developed by WFC: sales, operations, HR, finance and company work in one place.">
+<meta name="application-name" content="WFC Flow">
+<meta name="theme-color" content="#1f4ad8">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="WFC Flow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="css/style.css?v=148">
+<link rel="stylesheet" href="css/cards.css?v=149">
+<link rel="stylesheet" href="corp/css/corp.css?v=4">
+<link rel="stylesheet" href="corp/css/m-marketing.css?v=4">
+<link rel="stylesheet" href="corp/css/m-sales.css?v=4">
+<link rel="stylesheet" href="corp/css/m-quotes.css?v=4">
+<link rel="stylesheet" href="corp/css/m-operations.css?v=4">
+<link rel="stylesheet" href="corp/css/m-stock.css?v=4">
+<link rel="stylesheet" href="corp/css/m-hr.css?v=4">
+<link rel="stylesheet" href="corp/css/m-pay.css?v=4">
+<link rel="stylesheet" href="corp/css/m-finance.css?v=4">
+<link rel="stylesheet" href="corp/css/m-money.css?v=4">
+<link rel="stylesheet" href="corp/css/m-company.css?v=4">
+<link rel="stylesheet" href="corp/css/m-assistant.css?v=4">
+<link rel="stylesheet" href="corp/css/theme.css?v=4">
+</head>
+<body class="fc locked">
+<aside id="fcSide"></aside>
+<div id="fcScrim"></div>
+<header class="top" id="top">
+  <div class="fctop"><div id="fcTop" style="display:contents"></div>
+    <div class="topbtns">
+      <button class="iconbtn" id="btnSnap" type="button" title="Snap a receipt" aria-label="Snap a receipt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.2-1.8A1.5 1.5 0 0 1 10.5 3.5h3a1.5 1.5 0 0 1 1.2.7L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.3" r="3.4"/></svg></button>
+      <input type="file" id="snapInput" accept="image/*" capture="environment" hidden>
+      <button class="aipill" id="btnAi" type="button"></button>
+      <div class="account" id="who" hidden>
+        <button class="avatar" id="btnAccount" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="acMenu" title="Account"><span id="avatarText">?</span></button>
+        <div class="acmenu" id="acMenu" role="menu" hidden>
+          <div class="achead"><span class="avatar sm" aria-hidden="true"><span id="avatarText2">?</span></span><div class="acwho"><b id="whoName">Not signed in</b><span id="whoEmail"></span></div></div>
+          <button role="menuitem" id="btnWallet" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg><span>My receipts</span><span class="mcount" id="walletCount" hidden></span></button>
+          <button role="menuitem" id="btnRemind" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span>Claim reminders</span></button>
+          <button role="menuitem" id="btnInstall" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>Put Flow on my phone</span></button>
+          <button role="menuitem" id="btnSettings" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+          <button role="menuitem" id="btnStartOver" type="button" title="Clear the claim and the leave application on this page and begin again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Start over</button>
+          <div class="acsep" role="separator"></div>
+          <button role="menuitem" id="btnSignOut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Sign out</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="headbar" hidden>
+    <a class="brand" href="./" aria-label="Flow, WFC Systems">
+      <img id="brandLogo" alt="WFC Systems">
+      <span class="bname"><b>Flow</b><small>Expenses &amp; leave</small></span>
+    </a>
+    <nav class="mainnav" role="tablist" aria-label="Sections">
+      <button class="tab on" id="tabClaim" type="button" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span class="long">Expense claim</span><span class="short">Expenses</span></button>
+      <button class="tab" id="tabLeave" type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="long">Leave application</span><span class="short">Leave</span></button>
+      <button class="tab" id="tabCards" type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.8-2.2 5.2-2.2 6 0M14 10h4M14 14h4"/></svg><span class="long">Name cards</span><span class="short">Cards</span></button>
+    </nav>
+  </div>
+</header>
+<div class="netbar" id="netBar" role="status" aria-live="polite" hidden></div>
+<div class="installbar" id="installBar" hidden>
+  <span><b>Put Flow on your home screen.</b> It opens like an app, works with no signal and keeps your receipts safe.</span>
+  <span class="ibtns"><button class="chipbtn" id="btnInstallShow" type="button">Show me how</button><button class="link subtle" id="btnInstallHide" type="button">Not now</button></span>
+</div>
+
+<div class="installbar remindbar" id="remindBar" role="status" hidden>
+  <span id="remindText"></span>
+  <span class="ibtns"><button class="chipbtn" id="btnRemindOn" type="button" hidden>Turn on reminders</button><button class="link subtle" id="btnRemindLater" type="button">Not now</button></span>
+</div>
+
+<section class="login" id="login" aria-labelledby="loginTitle">
+  <div class="loginhero">
+    <div class="lhtop"><img id="loginLogo" alt="WFC Systems"></div>
+    <div class="lhmain">
+      <p class="lheyebrow">WFC AI Solutions</p>
+      <div class="lhname" aria-hidden="true">Flow</div>
+      <p class="lhtag">One place to run the whole company.</p>
+      <ul class="lhlist">
+        <li><span class="lhic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5V6.5M4 17.5h16M8 14.5v-3M12 14.5V8M16 14.5v-5"/></svg></span><div><b>See what needs you</b><span class="t">Cash, late payers, jobs and approvals, every morning.</span></div></li>
+        <li><span class="lhic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 17h-7l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 5z"/><path d="M8 9.5h8M8 12.700h5"/></svg></span><div><b>From enquiry to payment</b><span class="t">A message becomes a quotation, a job, an invoice. Typed once.</span></div></li>
+        <li><span class="lhic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.9 5.100 5.100 1.9-5.100 1.9L12 17.5l-1.9-5.100L5 10.5l5.100-1.9z"/></svg></span><div><b>Ask, and check the answer</b><span class="t">Plain questions in English, Malay or Chinese, with the records behind them.</span></div></li>
+      </ul>
+    </div>
+    <p class="lhfoot">Flow Corporate. Developed by WFC</p>
+  </div>
+  <div class="loginpane">
+    <div class="logincard">
+      <h1 id="loginTitle">Welcome to Flow</h1>
+      <p class="lsub">Look around a sample company, or sign in with your work email.</p>
+      <button class="primary demogo" id="btnDemo" type="button">Open the demo company</button>
+      <div class="lor"><span>or</span></div>
+      <button class="sso" id="btnGoogle" type="button">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        <span>Continue with Google</span>
+      </button>
+      <button class="sso" id="btnMicrosoft" type="button">
+        <svg viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+        <span>Continue with Microsoft</span>
+      </button>
+      <label class="keep"><input type="checkbox" id="keepSignedIn" checked><span>Keep me signed in on this device</span></label>
+      <p class="loginmsg" id="loginMsg" role="status"></p>
+      <div class="lguest"><span>Another kind of email?</span><button class="link" id="btnNoLogin" type="button">Continue without signing in</button></div>
+      <div class="lsafe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><p>We only see your name and email. Nothing is sent until you press Send yourself.</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="fcMain">
+<main id="fcPage"></main>
+<div id="fcClassic" hidden>
+<div class="toolbar" id="fcToolbar"></div>
+<nav class="stepper" id="stepper" aria-label="Claim steps"></nav>
+<main class="wrap">
+  <div class="view" id="viewClaim">
+    <p class="resume" id="resumeBar" hidden><span></span> <button class="link" id="btnResumeStart" type="button">Start over</button></p>
+
+    <section class="card pane" data-step="1">
+      <h2><span class="step">1</span>Claim details</h2>
+      <div class="grid">
+        <label class="f">Claimant name<input type="text" id="claimant" autocomplete="name" placeholder="Full name, as on your IC"></label>
+        <label class="f">Signed as<input type="text" id="signature" placeholder="Leave blank to use the claimant name"></label>
+        <label class="f">Claim month<input type="month" id="month"></label>
+        <label class="f">Days off (leave)<input type="text" id="daysOff" placeholder="e.g. 27/08-28/08, 05/08"></label>
+      </div>
+      <p class="hint">Toll is claimed for work days only, so add your days off.</p>
+    </section>
+
+    <section class="card pane" data-step="2" hidden>
+      <h2><span class="step">2</span>Add your files</h2>
+      <label class="drop" id="dropAll">
+        <b><span class="desk">Drop your files here</span><span class="touch">Tap to add your files</span></b>
+        <small>TNG statement, receipts, invoices. Any mix.</small>
+        <span class="keys">or click to browse &middot; <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste</span>
+        <span class="st" id="stAll"></span>
+        <input type="file" id="fileAll" accept="image/*,application/pdf,.pdf" multiple>
+      </label>
+      <div class="fromphone" id="snapBar" hidden>
+        <span class="fptext">Receipts you snapped</span>
+        <button class="chipbtn" id="btnSnap2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.2-1.8A1.5 1.5 0 0 1 10.5 3.5h3a1.5 1.5 0 0 1 1.2.7L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.3" r="3.4"/></svg><span>Snap</span></button>
+        <button class="chipbtn" id="btnWallet2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg><span>My receipts</span><span class="count" id="walletCount2" hidden></span></button>
+        <button class="chipbtn" id="btnMail2" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></svg><span>Find e-receipts in Gmail</span></button>
+      </div>
+      <p class="wallethint" id="walletHint" hidden></p>
+      <div class="notes" id="fileNotes"></div>
+      <div class="notes" id="rejects"></div>
+    </section>
+
+    <section class="card pane" data-step="3" hidden>
+      <h2><span class="step">3</span>Check the claim</h2>
+      <div class="checkgrid">
+        <div class="checkmain">
+          <div class="lines" id="lines"></div>
+          <div class="addline"><button class="ghost" id="btnAddLine" type="button">+ Add a line manually</button></div>
+        </div>
+        <aside class="side" aria-label="Claim summary">
+          <div class="sidehead"><h3>Your claim</h3><button class="link subtle" id="btnClearAll" type="button" title="Remove every line and file from this page" hidden>Clear all</button></div>
+          <div class="siderows" id="sideRows"></div>
+          <div class="sidetotal"><span>Total claim</span><b id="total">RM 0.00</b></div>
+          <div class="sidecheck" id="sideCheck"></div>
+        </aside>
+      </div>
+      <div class="notes" id="notes"></div>
+    </section>
+
+    <section class="card pane" data-step="4" hidden>
+      <h2><span class="step">4</span>Save and email</h2>
+      <div class="mail">
+        <input type="hidden" id="fromEmail">
+        <label class="f wide">To (accountant)<input type="email" id="toEmail" placeholder="accountant@yourcompany.example"></label>
+        <label class="f wide">Subject<input type="text" id="subject"></label>
+        <label class="f wide">Message<textarea id="body" rows="8"></textarea></label>
+      </div>
+      <div class="loc"></div>
+      <div class="actions">
+        <button class="primary" id="btnBuild" type="button">Save my claim</button>
+        <label class="opts"><input type="checkbox" id="shrink" checked> Shrink photos so the email stays small</label>
+        <label class="opts" id="dashOpt" hidden><input type="checkbox" id="sendDash" checked> Also show it on the accountant's dashboard</label>
+      </div>
+      <div class="notes" id="buildWhy"></div>
+      <div class="notes" id="buildNotes"></div>
+      <div class="pack" id="pack" hidden></div>
+    </section>
+  </div>
+
+  <div class="view" id="viewLeave" hidden>
+    <section class="card">
+      <h2><span class="step">1</span>Leave details</h2>
+      <div class="grid">
+        <label class="f">Employee name<input type="text" id="lName" autocomplete="name" placeholder="Full name, as on your IC"></label>
+        <label class="f">Type of leave
+          <select id="lType">
+            <option value="annual">Annual leave</option><option value="sick">Sick</option><option value="unpaid">Unpaid leave</option>
+            <option value="personal">Personal leave</option><option value="other">Other</option>
+          </select></label>
+        <label class="f">Leave from<input type="date" id="lFrom" required></label>
+        <label class="f">Leave to<input type="date" id="lTo" required></label>
+        <label class="f span2">Reason for leave<input type="text" id="lReason" placeholder="e.g. Hometown visit"></label>
+        <label class="f">Signed as<input type="text" id="lSign" placeholder="Leave blank to use the name"></label>
+        <label class="f">Date signed<input type="date" id="lSignDate" required></label>
+      </div>
+      <label class="drop slim" id="dropMc">
+        <b>Medical certificate (MC), optional</b>
+        <small>The dates are filled in for you.</small>
+        <input type="file" id="fileMc" accept="image/*,application/pdf" multiple>
+      </label>
+      <div class="files" id="mcFiles"></div>
+      <div class="notes" id="mcNotes"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span>Save and email</h2>
+      <div class="mail">
+        <input type="hidden" id="lFromEmail">
+        <label class="f wide">To<input type="email" id="lToEmail" placeholder="who receives leave forms"></label>
+        <label class="f wide">Subject<input type="text" id="lSubject"></label>
+        <label class="f wide">Message<textarea id="lBody" rows="7"></textarea></label>
+      </div>
+      <div class="loc"></div>
+      <div class="actions">
+        <button class="primary" id="lBuild" type="button">Save my leave form</button>
+      </div>
+      <div class="notes" id="lNotes"></div>
+      <div class="pack" id="lPack" hidden></div>
+    </section>
+  </div>
+
+  <div class="view" id="viewCards" hidden></div>
+</main>
+</div>
+</div>
+<nav id="fcTabs" aria-label="Main"></nav>
+
+<dialog class="sheet" id="snapDlg" aria-labelledby="snapTitle">
+  <div class="sheetin">
+    <div class="sheethead"><h2 id="snapTitle">Snapped receipt</h2><button class="link subtle" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+    <div class="sheetbody" id="snapBody"></div>
+  </div>
+</dialog>
+<dialog class="sheet" id="mailDlg" aria-labelledby="mailTitle">
+  <div class="sheetin">
+    <div class="sheethead"><h2 id="mailTitle">E-receipts from Gmail</h2><button class="link subtle" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+    <div class="sheetbody" id="mailBody"></div>
+    <div class="sheetfoot" id="mailFoot" hidden></div>
+  </div>
+</dialog>
+<dialog class="sheet" id="remindDlg" aria-labelledby="remindTitle">
+  <div class="sheetin">
+    <div class="sheethead"><h2 id="remindTitle">Claim reminders</h2><button class="link subtle" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+    <div class="sheetbody" id="remindBody"></div>
+  </div>
+</dialog>
+<dialog class="sheet" id="installDlg" aria-labelledby="installTitle">
+  <div class="sheetin">
+    <div class="sheethead"><h2 id="installTitle">Put Flow on your phone</h2><button class="link subtle" type="button" onclick="this.closest('dialog').close()">Close</button></div>
+    <div class="sheetbody" id="installBody"></div>
+  </div>
+</dialog>
+<dialog class="sheet" id="walletDlg" aria-labelledby="walletTitle">
+  <div class="sheetin">
+    <div class="sheethead"><h2 id="walletTitle">My receipts</h2><span class="muted" id="walletCountTop"></span></div>
+    <div class="sheetbody" id="walletBody"></div>
+    <div class="sheetfoot"><button class="ghost" id="walletClose" type="button">Close</button><button class="primary" id="walletAdd" type="button" disabled>Add to this claim</button></div>
+  </div>
+</dialog>
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h2>Settings</h2>
+    <div class="sec">
+      <span class="lbl">Save location</span>
+      <div class="locrow"><b id="sLocName">&hellip;</b>
+        <button class="ghost" type="button" id="sLocChange">Change folder</button>
+        <button class="ghost" type="button" id="sLocForget">Forget</button></div>
+      <p class="hint">Each month gets its own folder. Remembered on this device only.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <label class="f">Recipient's first name (for the greeting)<input type="text" id="sToName" placeholder="e.g. Sarah"></label>
+      <label class="f">Your name in the email sign-off<input type="text" id="sSignoff" placeholder="Defaults to the signature name"></label>
+    </div>
+    <div class="sec"><label class="opts"><input type="checkbox" id="ocrOn" checked> Read my receipt photos for me</label>
+      <p class="hint" id="privacyNote">Your photos stay on this device.</p></div>
+    <div class="sec"><label class="f">Public holidays (one per line: YYYY-MM-DD name)<textarea id="sHol" spellcheck="false"></textarea></label>
+      <p class="hint">Check the Islamic holiday dates against the official gazette.</p></div>
+    <details class="adv"><summary>Advanced setup (done once by the admin)</summary>
+    <div class="sec"><label class="f">Google client ID (optional, for a Gmail draft with the zip attached)<input type="text" id="sGmail" spellcheck="false" autocomplete="off"></label>
+      <p class="hint">Lets &ldquo;Create Gmail draft&rdquo; attach the zip. Steps in the README.</p></div>
+    <div class="sec"><label class="f">Microsoft app ID (optional, for Outlook sign-in and drafts)<input type="text" id="sMs" spellcheck="false" autocomplete="off"></label>
+      <p class="hint">Lets Microsoft sign-in and &ldquo;Create Outlook draft&rdquo; work. Steps in the README.</p></div>
+    <div class="sec"><label class="f">Accountant's dashboard address (optional)<input type="text" id="sDash" spellcheck="false" autocomplete="off"></label>
+      <p class="hint">Saved claims also go to this dashboard. Empty = email only.</p></div>
+    </details>
+    <div class="foot">
+      <button class="ghost" type="button" id="sReset">Reset lists to defaults</button>
+      <button class="primary" value="save" id="sSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script defer src="corp/isolate.js?v=4"></script>
+<script defer src="corp/edition.js?v=4"></script>
+<script defer src="js/pwa.js?v=148"></script>
+<script defer src="js/lazy.js?v=148"></script>
+<script defer src="assets/logo.js"></script>
+<script defer src="js/tng.js?v=150"></script>
+<script defer src="js/xlsx.js?v=148"></script>
+<script defer src="js/pdf.js?v=148"></script>
+<script defer src="js/receipts.js?v=150"></script>
+<script defer src="js/extract.js?v=8"></script>
+<script defer src="js/scan.js?v=3"></script>
+<script defer src="js/wallet.js?v=3"></script>
+<script defer src="js/remind.js?v=148"></script>
+<script defer src="js/mailrcpt.js?v=148"></script>
+<script defer src="js/mail.js?v=148"></script>
+<script defer src="js/gmail.js?v=148"></script>
+<script defer src="js/outlook.js?v=148"></script>
+<script defer src="js/auth.js?v=148"></script>
+<script defer src="js/accounts.js?v=148"></script>
+<script defer src="js/folder.js?v=148"></script>
+<script defer src="js/fx.js?v=148"></script>
+<script defer src="js/petrol.js?v=148"></script>
+<script defer src="js/validate.js?v=148"></script>
+<script defer src="js/ocr.js?v=148"></script>
+<script defer src="js/draft.js?v=148"></script>
+<script defer src="js/planb.js?v=148"></script>
+<script defer src="js/aipanel.js?v=148"></script>
+<script defer src="js/cards.js?v=150"></script>
+<script defer src="js/app.js?v=150"></script>
+<script defer src="corp/core/base.js?v=4"></script>
+<script defer src="corp/core/rules.js?v=4"></script>
+<script defer src="corp/core/store.js?v=4"></script>
+<script defer src="corp/core/access.js?v=4"></script>
+<script defer src="corp/core/logic.js?v=4"></script>
+<script defer src="corp/core/payroll.js?v=4"></script>
+<script defer src="corp/core/nlp.js?v=4"></script>
+<script defer src="corp/core/ask.js?v=4"></script>
+<script defer src="corp/core/i18n.js?v=4"></script>
+<script defer src="corp/words/ms.js?v=4"></script>
+<script defer src="corp/words/zh.js?v=4"></script>
+<script defer src="corp/core/flows.js?v=4"></script>
+<script defer src="corp/core/alerts.js?v=4"></script>
+<script defer src="corp/core/ui.js?v=4"></script>
+<script defer src="corp/core/charts.js?v=4"></script>
+<script defer src="corp/core/docs.js?v=4"></script>
+<script defer src="corp/core/shell.js?v=4"></script>
+<script defer src="corp/data/brand-logo.js?v=4"></script>
+<script defer src="corp/data/aircond.js?v=4"></script>
+<script defer src="corp/modules/home.js?v=4"></script>
+<script defer src="corp/modules/marketing.js?v=4"></script>
+<script defer src="corp/modules/sales.js?v=4"></script>
+<script defer src="corp/modules/quotes.js?v=4"></script>
+<script defer src="corp/modules/operations.js?v=4"></script>
+<script defer src="corp/modules/stock.js?v=4"></script>
+<script defer src="corp/modules/hr.js?v=4"></script>
+<script defer src="corp/modules/pay.js?v=4"></script>
+<script defer src="corp/modules/finance.js?v=4"></script>
+<script defer src="corp/modules/money.js?v=4"></script>
+<script defer src="corp/modules/company.js?v=4"></script>
+<script defer src="corp/modules/assistant.js?v=4"></script>
+<script defer src="corp/modules/admin.js?v=4"></script>
+<script defer src="corp/start.js?v=4"></script>
+</body>
+</html>

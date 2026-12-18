@@ -1,0 +1,179 @@
+/* Flow Corporate: the calm work-tool look (18 December 2026).
+   A quiet grey-white workspace, flat white panels with one thin line, WFC blue as the only accent, numbers set large and steady.
+   No gradients, no glows, small corners. Loaded last, so it wins over corp.css and the module styles. */
+
+:root {
+  --blue: #0b5cbf; --blue-d: #08499a; --blue-50: #f3f7fd; --blue-100: #e4eefb;
+  --ink: #111b2e; --ink-2: #2c3649; --muted: #5d6879; --faint: #8a93a3;
+  --line: #e6e8ec; --line-2: #d8dce3;
+  --canvas: #f5f6f8; --panel: #ffffff; --side-bg: #fafbfc;
+  --ring: 0 0 0 3px rgba(11, 92, 191, .16);
+  --card: none; --r: 10px;
+  --ok: #067647; --ok-bg: #edf8f1; --warn: #9a5a07; --warn-bg: #fdf5e8; --bad: #b42318; --bad-bg: #fdf1f0;
+}
+body.fc { background: var(--canvas); color: var(--ink); font-feature-settings: "tnum" 1, "cv11" 1; }
+body.fc #fcMain, body.fc #fcPage { background: var(--canvas); }
+
+/* ---------- side menu: grouped like a working day ---------- */
+#fcSide { background: var(--side-bg); border-right: 1px solid var(--line); }
+#fcSide::before { display: none; }
+.fcco { padding: 16px 16px 12px; }
+.fcco .colo { border-radius: 8px; background: var(--brand, var(--blue)); }
+.fcco b { font-size: 14px; font-weight: 650; }
+.fcco small { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--faint); font-weight: 550; font-size: 11.5px; }
+.fcnav { padding: 0 10px 14px; }
+.ngroup { padding: 16px 10px 5px; font-size: 11.5px; font-weight: 600; color: var(--faint); letter-spacing: 0; }
+.fcnav > .ngroup:first-child { padding-top: 6px; }
+.nm > button { padding: 7px 10px; border-radius: 7px; font-size: 13.6px; font-weight: 550; color: var(--ink-2); gap: 10px; }
+.nm > button .ic { width: 17px; height: 17px; color: #808a9b; }
+.nm > button:hover, .nsub button:hover { background: #eef0f3; color: var(--ink); }
+.nm.on > button { color: var(--ink); font-weight: 650; } .nm.on > button .ic:first-child { color: var(--blue); }
+.nm.solo.on > button { background: #e9edf3; }
+.nsub { margin: 1px 0 4px 18px; padding-left: 10px; border-left: 1px solid var(--line-2); }
+.nsub button { padding: 5.5px 10px; border-radius: 6px; font-size: 13.2px; font-weight: 500; }
+.nsub button.on { background: #e9edf3; color: var(--ink); font-weight: 620; box-shadow: inset 2px 0 0 var(--blue); }
+.nbadge { background: #e9edf3; color: var(--ink-2); font-weight: 650; } .nbadge.hot { background: var(--blue); color: #fff; }
+.fcfoot { padding: 10px 12px 12px; gap: 10px; background: var(--side-bg); }
+.flang { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #f1f3f6; }
+.flang button { height: 30px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.flang button:hover { color: var(--ink); } .flang button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(17, 27, 46, .08); }
+@media (min-width: 901px) { .fctop .tlang { display: none; } }
+body.mini .flang { display: none; }
+
+/* ---------- top bar ---------- */
+body.fc .top { background: rgba(255, 255, 255, .96); border-bottom: 1px solid var(--line); box-shadow: none; }
+body.fc .top::before { display: none; }
+.fctop { height: 56px; }
+.fcsearch { height: 36px; border-radius: 8px; background: var(--canvas); border-color: var(--line); color: var(--faint); font-size: 13.5px; }
+.fcsearch:hover { background: #fff; border-color: var(--line-2); }
+.fcsearch kbd { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--faint); }
+.tbtn { height: 36px; min-width: 36px; border-radius: 8px; font-size: 13.5px; font-weight: 600; }
+.tbtn:hover { background: #eef0f3; }
+.tbtn.ask { background: #fff; border-color: var(--line-2); color: var(--ink); } .tbtn.ask .ic { color: var(--blue); } .tbtn.ask:hover { background: var(--blue-50); border-color: #c5d3e8; }
+.tbtn.new { border-radius: 8px; }
+.viewas { height: 36px; border-radius: 8px; border-color: var(--line); } .viewas:hover { background: #fff; border-color: var(--line-2); }
+
+/* ---------- page ---------- */
+.phead h1 { font-size: 22px; font-weight: 680; letter-spacing: -.02em; }
+.phead p { font-size: 13.8px; color: var(--muted); }
+
+/* panels: flat, one thin line, small corners, the title small and firm */
+.fcard, .kpi, .ftable { border: 1px solid var(--line); border-radius: 10px; box-shadow: none; background: var(--panel); }
+.fcard { padding: 18px 20px; gap: 12px; }
+.fcard.flush > header { padding: 16px 20px 0; }
+.fcard h3 { font-size: 14px; font-weight: 650; letter-spacing: -.005em; } .fcard h3 .ic { width: 16px; height: 16px; color: var(--faint); }
+.fcard > header p { font-size: 12.8px; }
+.fcard .ftable { margin: 0 -20px -18px; }
+button.kpi:hover { border-color: var(--line-2); background: #fcfcfd; }
+.kpi { padding: 15px 18px 14px; border-radius: 10px; }
+.kl { font-size: 12.5px; font-weight: 550; color: var(--muted); } .kl .ic { color: var(--faint); width: 15px; height: 15px; }
+.kv2 { font-size: 26px; font-weight: 650; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+
+/* the morning card: a plain white panel, no glow */
+.hero { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; padding: 24px 26px; }
+.hero::before { display: none; }
+.hero h1 { font-size: 24px; font-weight: 680; letter-spacing: -.022em; }
+.hero .sub { color: var(--muted); font-size: 14.5px; }
+.bitem { background: var(--canvas); border: 1px solid var(--line); border-radius: 9px; }
+
+/* buttons */
+.fb { height: 36px; border-radius: 8px; font-size: 13.5px; font-weight: 600; border-color: var(--line-2); }
+.fb:hover { background: #f6f7f9; border-color: #c9ced7; }
+.fb.primary { box-shadow: none; } .fb.primary:hover { background: var(--blue-d); }
+.fb.tint { background: var(--blue-50); color: var(--blue-d); border-color: #d9e5f6; } .fb.tint:hover { background: var(--blue-100); }
+.fb.plain:hover, .fb.plain.on { background: #eef0f3; }
+.fb.sm { height: 32px; border-radius: 7px; }
+.flink { color: var(--blue); }
+
+/* pills and tags: quiet, square-ish */
+.pill { height: 22px; border-radius: 6px; padding: 0 8px; font-size: 12px; font-weight: 600; background: #f0f2f5; color: #4a5568; }
+.pill::before { width: 5px; height: 5px; }
+.pill.go { background: var(--blue-50); color: var(--blue-d); } .pill.ok { background: var(--ok-bg); } .pill.wait { background: var(--warn-bg); color: var(--warn); } .pill.bad { background: var(--bad-bg); }
+
+/* notes: thin and quiet */
+.fnote { border-radius: 8px; background: #f6f7f9; border: 1px solid var(--line); font-size: 13.5px; }
+.fnote.ok { background: var(--ok-bg); border-color: #d3ecdc; } .fnote.wait { background: var(--warn-bg); border-color: #f2e0c2; } .fnote.bad { background: var(--bad-bg); border-color: #f5d5d1; }
+
+/* segmented controls and tabs */
+.seg { background: #eef0f3; border-radius: 8px; padding: 2px; }
+.seg button { height: 30px; border-radius: 6px; font-size: 13px; }
+.ptab button.on, .ptab button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blue); }
+
+/* tables */
+.ftable thead th, .ctable thead th, .ftab thead th { background: #fafbfc; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; border-bottom: 1px solid var(--line); }
+.ftable td, .ctable td, .ftab td { border-bottom-color: #eef0f3; }
+.ftable tbody tr:hover td { background: #fafbfc; }
+.ttop { border-bottom-color: var(--line); }
+
+/* forms, panels, menus */
+body.fc input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), body.fc select, body.fc textarea { border-radius: 8px; border-color: var(--line-2); }
+dialog.fpanel { border-radius: 12px 0 0 12px; box-shadow: -12px 0 40px -20px rgba(17, 27, 46, .25); }
+dialog.fpanel.center { border-radius: 12px; }
+dialog::backdrop { background: rgba(17, 27, 46, .32); backdrop-filter: none; }
+.fmenu { border-radius: 10px; border: 1px solid var(--line); box-shadow: 0 12px 32px -12px rgba(17, 27, 46, .22); }
+dialog.cmd { border-radius: 12px; }
+.toast { border-radius: 9px; }
+
+
+
+
+/* phone */
+@media (max-width: 900px) {
+  #fcTabs { background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line); box-shadow: none; }
+  .fcard { padding: 16px; } .fcard .ftable { margin: 0 -16px -16px; } .fcard.flush > header { padding: 14px 16px 0; }
+  .hero { padding: 18px; border-radius: 10px; } .hero h1 { font-size: 21px; }
+  .kpi { padding: 13px 14px; } .kv2 { font-size: 22px; }
+  .phead h1 { font-size: 20px; }
+  dialog.fpanel, dialog.fpanel.wide { border-radius: 12px 12px 0 0; }
+}
+
+/* ---------- leftover glows and gradients: flat surfaces everywhere (stripes in charts and loading shimmer stay) ---------- */
+.ftag.ai { background: var(--blue-50); color: var(--blue-d); }
+.fnote.ai, .sal-first.opened, .sal-tell, .sal-paste, .fin-likely, .ope-mtop, .mar-trail, .mon-letter .big, .quo-li.opt { background: var(--blue-50); border-color: #dbe6f5; }
+.ass-can, .adm-plan, .com-focus, .com-asker, .com-notes, .pay-month, .pay-net, .pay-ask, .pay-hero, .sto-watch { background: var(--panel); border-color: var(--line); box-shadow: none; border-radius: 10px; }
+.mon-red { background: var(--panel); border-color: #f0d2ce; }
+.mon-bal.ok { background: var(--ok-bg); }
+.quo-gaps { background: var(--panel); }
+.msg.flow > .mk, .ass-hello .mk { background: var(--blue) !important; }
+.hr-punch { background: var(--blue); border-radius: 12px; box-shadow: none; }
+.quo-phero { background: var(--brand, var(--blue)); }
+.fcco .colo, .paper .plogo, .brandshow .plogo, .quo-pco .plogo, .mar-lg { background: var(--brand, var(--blue)); }
+.fcco .colo.img, .paper .plogo.img, .brandshow .plogo.img, .quo-pco .plogo.img { background: #fff; }
+
+/* the welcome page: white and grey, WFC blue for the one button */
+.loginhero { background: var(--canvas); border-right: 1px solid var(--line); }
+.loginhero::before, .loginhero::after { display: none; }
+.lhname { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); font-weight: 750; }
+.lheyebrow { letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--muted); }
+.lhic { background: #fff; border: 1px solid var(--line); box-shadow: none; color: var(--blue); }
+
+/* ---------- the header bar: one slim line. Where you are, search, then the few things you do from anywhere ---------- */
+:root { --topb: 56px; }
+body.fc .top { height: var(--topb); background: #fff; }
+.fctop { height: var(--topb); padding: 0 20px 0 14px; gap: 6px; }
+.fctop > .tbtn:first-child { color: var(--faint); }
+.crumb { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0 14px 0 4px; font-size: 13.5px; white-space: nowrap; }
+.crumb button { border: 0; background: none; padding: 4px 2px; color: var(--muted); font: inherit; font-weight: 550; border-radius: 5px; } .crumb button:hover { color: var(--ink); }
+.crumb .sep { color: #c3c8d1; } .crumb b { color: var(--ink); font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
+.fcsearch { flex: 0 1 300px; max-width: 300px; height: 34px; }
+.fcsearch .ic { width: 16px; height: 16px; }
+.topsp { flex: 1; }
+.tbtn.ask, .tbtn.new { height: 34px; padding: 0 12px 0 10px; font-size: 13.5px; gap: 7px; }
+.tbtn.ask .ic, .tbtn.new .ic { width: 17px; height: 17px; }
+.tbtn .dot { top: 2px; right: 2px; min-width: 16px; height: 16px; line-height: 16px; font-size: 10px; box-shadow: 0 0 0 2px #fff; }
+.viewas { height: 34px; margin-left: 6px; padding: 0 8px 0 4px; gap: 8px; border-color: transparent; background: none; position: relative; }
+.viewas::before { content: ""; position: absolute; left: -7px; top: 7px; bottom: 7px; width: 1px; background: var(--line); }
+.viewas:hover { background: #eef0f3; border-color: transparent; }
+.viewas .av { width: 28px; height: 28px; font-size: 11px; }
+.viewas b { font-size: 13px; font-weight: 620; } .viewas small { font-size: 11.5px; color: var(--faint); }
+/* the logo block sits on the same line as the bar */
+.fcco { height: var(--topb); padding: 0 14px; border-bottom: 1px solid var(--line); gap: 10px; box-sizing: border-box; }
+.fcco .colo.img { min-width: 0; max-width: 78px; height: 32px; border-radius: 0; background: none; } .fcco .colo.img img { max-width: 78px; height: 32px; }
+.fcco b { font-size: 13.6px; } .fcco small { font-size: 11px; }
+.fcnav { padding-top: 6px; }
+@media (max-width: 1180px) { .crumb { display: none; } }
+@media (max-width: 900px) { .fctop { padding: 0 12px; } .fcsearch { flex: 1; max-width: none; } .viewas::before { display: none; } .viewas { margin-left: 0; } }
+@media (hover: none) { th button { min-height: 36px; } .bmove { width: 36px; height: 36px; top: 2px; right: 2px; } }
+@media (max-width: 900px) { .viewas { min-width: 40px; height: 40px; justify-content: center; } }
+@media (max-width: 1080px) and (hover: none), (max-width: 900px) { .seg button { height: 40px; } .fb.sm { height: 40px; } .fb.sm.only { width: 40px; } .pfoot .fb.only { width: 44px; height: 44px; } }
+@media (max-width: 1100px) and (min-width: 761px) { .sto-row { grid-template-columns: 20px minmax(110px, 1fr) 86px 92px 108px 88px 76px; gap: 0 10px; padding: 12px 16px; } }
