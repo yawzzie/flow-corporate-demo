@@ -57,6 +57,11 @@
 /* ---------- onboarding ---------- */
 .hr-jtop { display: flex; align-items: center; gap: 15px; } .hr-jtop > div:nth-child(2) { flex: 1; min-width: 0; } .hr-jtop b, .hr-jtop .mut { display: block; } .hr-jtop > div > b { font-size: 16px; font-weight: 690; } .hr-jtop .ring b { font-size: 15px; } .hr-step.done b { color: var(--muted); font-weight: 500; } .hr-src { color: var(--faint); } .hr-jshort .hr-src, .hr-jshort .hr-sdot { display: none !important; }
 
+/* simple screens: tiles, chips and small figures instead of sentences */
+.hr-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .hr-tile { display: grid; gap: 3px; align-content: start; padding: 13px 14px; border-radius: 13px; background: #f6f8fe; } .hr-tile .iic { width: 32px; height: 32px; margin-bottom: 4px; } .hr-tile b { font-size: 18px; font-weight: 730; letter-spacing: -.01em; } .hr-tile small { color: var(--muted); font-size: 13.4px; line-height: 1.35; }
+.hr-mini { display: inline-flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 4px; } .hr-mini > span { display: inline-flex; align-items: baseline; gap: 6px; } .hr-mini b { font-size: 18px; font-weight: 720; color: var(--ink); } .hr-mini small { color: var(--muted); font-size: 13.4px; }
+.hr-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; } .hr-nbar { display: grid; grid-template-columns: minmax(60px, 120px) minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 4px; } .hr-nbar small { margin: 0; }
+.hr-why { font-size: 13.4px; color: var(--muted); } .hr-why summary { cursor: pointer; font-weight: 620; min-height: 32px; display: inline-flex; align-items: center; } .hr-why p { margin: 4px 0 0; line-height: 1.5; } .hr-left { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 @media (max-width: 1080px) { .hr-reqs { grid-template-columns: 1fr; } .hr-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hr-cell:nth-child(4) { border-left: 0; } .hr-cell:nth-child(n + 4) { border-top: 1px solid var(--line); } }
 @media (max-width: 760px) {
   .hr-cells { margin: 0 -6px -4px; } .hr-cell { padding: 8px 8px 9px; } .hr-cell b { font-size: 22px; } .hr-cell span { font-size: 12.8px; }

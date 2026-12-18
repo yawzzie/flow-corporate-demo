@@ -182,3 +182,26 @@ body.fc .top { height: var(--topb); background: #fff; }
 /* the logo block: the WFC mark only, centred on the two lines beside it */
 .fcco { padding: 0 16px; gap: 12px; } .fcco .colo.img { height: 30px; max-width: 76px; } .fcco .colo.img img { height: 30px; max-width: 76px; } .fcco div { display: grid; gap: 1px; } .fcco b { font-size: 14px; line-height: 1.2; } .fcco small { font-size: 11.5px; line-height: 1.2; }
 .tlang span { font-size: 13px; font-weight: 650; color: var(--ink-2); }
+
+/* ---------- easier to read: a little bigger, nothing tiny, more room between lines ---------- */
+body.fc { font-size: 15px; line-height: 1.5; }
+.mut, .small, .mut.small, small { font-size: max(13px, 1em * .87); }
+.kl { font-size: 13px; } .kv2 { font-size: 27px; }
+.fcard h3 { font-size: 15px; } .fcard > header p { font-size: 13.5px; }
+.pill { font-size: 12.5px; height: 24px; }
+.ftable td, .ctable td, .ftab td { padding-top: 12px; padding-bottom: 12px; }
+.ftable td small, .ftab td small, .mrow small { font-size: 13px; }
+.ftable thead th, .ctable thead th, .ftab thead th { font-size: 12.8px; }
+.nm > button { font-size: 14.2px; } .nsub button { font-size: 13.8px; }
+.fnote { font-size: 14px; }
+.fb, .tbtn { font-size: 14px; }
+.ilist .irow small, .bitem p { font-size: 13.5px; }
+@media (max-width: 900px) { body.fc { font-size: 15.5px; } }
+
+/* the slim menu (panel button, top left): headings become thin lines, nothing is ever cut */
+body.mini .ngroup { font-size: 0; height: 1px; padding: 0; margin: 10px 16px; background: var(--line); overflow: hidden; }
+body.mini .fcnav > .ngroup:first-child { display: none; }
+body.mini .fcco small, body.mini .fcco b { display: none; }
+body.mini .nm > button { justify-content: center; padding: 9px 0; } body.mini .nm > button .nbadge { display: none; }
+@media (max-width: 900px) { .kv2 { font-size: 23px; } } @media (max-width: 420px) { .kv2 { font-size: 21px; white-space: normal; overflow-wrap: anywhere; } }
+.pill, .ftag { font-size: 13px; }

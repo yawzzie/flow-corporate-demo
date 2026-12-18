@@ -38,7 +38,7 @@
     doc.body.classList.remove('menu');
     if (!r || !r.p) {
       tool('');
-      box.textContent = ''; box.append(ui.page({ title: 'This page is not available' }, ui.card(null, {}, ui.empty({ icon: 'lock', title: T('{who} can\'t open this page', { who: (FC.me() || {}).name || '' }), text: 'The module may be switched off, or this role may not see it. Admin > Roles decides who sees what.', action: ui.btn('Go to Home', { kind: 'primary', onclick: () => go('home') }) }))));
+      box.textContent = ''; box.append(ui.page({ title: 'This page is not available' }, ui.card(null, {}, ui.empty({ icon: 'lock', title: T('{who} can\'t open this page', { who: (FC.me() || {}).name || '' }), action: ui.btn('Go to Home', { kind: 'primary', onclick: () => go('home') }) }))));
       paintNav(); return;
     }
     if (r.p.tool) { box.textContent = ''; tool(r.p.tool, r.p); } else {
@@ -137,13 +137,13 @@
   /* ---------- notices: early warnings and approvals, one list ---------- */
   function notices() {
     const seen = new Set(FC.pref('seen', []));
-    const a = FC.approvals.waiting().map((x) => ({ id: 'ap:' + x.id, tone: 'go', icon: 'check', title: x.title, text: T('Waiting for your approval'), go: 'home/approvals' }));
+    const a = FC.approvals.waiting().map((x) => ({ id: 'ap:' + x.id, tone: 'go', icon: 'check', title: x.title, text: T('Waiting for your approval'), big: x.amount ? FC.rm0(x.amount) : '', go: 'home/approvals' }));
     return a.concat(FC.allAlerts()).map((x) => Object.assign({ seen: seen.has(x.id) }, x));
   }
   function bell() {
     const l = notices(), mixed = l.some((n) => n.seen);      // all new: no need to say it on every line
     ui.panel({ title: 'Notices', live: false,
-      body: (api) => (l.length ? h('div', { class: 'ilist' }, l.slice(0, 30).map((n) => h('button', { class: 'irow', type: 'button', onclick: () => { api.close(); run(n); } }, h('span', { class: 'iic ' + (n.tone || '') }, icon(n.icon || 'bell')), h('div', {}, h('b', { raw: n.title }), n.text ? h('small', { raw: n.text }) : null), n.seen || !mixed ? null : h('span', { class: 'pill go' }, 'New')))) : ui.empty({ icon: 'check', title: 'Nothing needs you', text: 'Flow keeps watching and tells you here.' })),
+      body: (api) => (l.length ? h('div', { class: 'ilist' }, l.slice(0, 30).map((n) => h('button', { class: 'irow', type: 'button', onclick: () => { api.close(); run(n); } }, h('span', { class: 'iic ' + (n.tone || '') }, icon(n.icon || 'bell')), h('div', {}, h('b', { raw: n.title }), n.chip || n.text ? h('small', { raw: n.chip || n.text }) : null), n.big ? h('span', { class: 'iend tnum', raw: n.big }) : null, n.seen || !mixed ? null : h('span', { class: 'pill go' }, 'New')))) : ui.empty({ icon: 'check', title: 'Nothing needs you' })),
       onclose: () => { FC.setPref('seen', FC.uniq(l.map((n) => n.id))); paintNav(); } });
   }
   const run = (n) => { if (n.run) n.run(); else if (n.go) go(n.go); };
@@ -171,7 +171,7 @@
     const mark = () => Array.from(out.children).forEach((b, i) => { b.classList.toggle('on', i === sel); b.setAttribute('aria-selected', String(i === sel)); if (i === sel) b.scrollIntoView({ block: 'nearest' }); });
     inp.addEventListener('input', () => { sel = 0; paint(); });
     inp.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % items.length; mark(); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + items.length) % items.length; mark(); } else if (e.key === 'Enter') { e.preventDefault(); pick(sel); } });
-    d.append(h('div', { class: 'cmdin' }, icon('search'), inp), out, h('div', { class: 'cmdfoot' }, h('span', {}, 'Arrow keys to move'), h('span', {}, 'Enter to open'), h('span', {}, 'Esc to close')));
+    d.append(h('div', { class: 'cmdin' }, icon('search'), inp), out, h('div', { class: 'cmdfoot' }, h('span', {}, h('kbd', { raw: '↑ ↓' }), 'Move'), h('span', {}, h('kbd', { raw: 'Enter' }), 'Open'), h('span', {}, h('kbd', { raw: 'Esc' }), 'Close')));
     d.addEventListener('click', (e) => { if (e.target === d) close(); }); d.addEventListener('close', () => d.remove());
     doc.body.append(d); d.showModal(); paint(); inp.focus();
   }
