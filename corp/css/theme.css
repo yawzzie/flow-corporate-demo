@@ -177,3 +177,4 @@ body.fc .top { height: var(--topb); background: #fff; }
 @media (max-width: 900px) { .viewas { min-width: 40px; height: 40px; justify-content: center; } }
 @media (max-width: 1080px) and (hover: none), (max-width: 900px) { .seg button { height: 40px; } .fb.sm { height: 40px; } .fb.sm.only { width: 40px; } .pfoot .fb.only { width: 44px; height: 44px; } }
 @media (max-width: 1100px) and (min-width: 761px) { .sto-row { grid-template-columns: 20px minmax(110px, 1fr) 86px 92px 108px 88px 76px; gap: 0 10px; padding: 12px 16px; } }
+.ngroup.line { height: 1px; padding: 0; margin: 12px 10px; background: var(--line); }

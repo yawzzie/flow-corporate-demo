@@ -72,6 +72,8 @@
   function logo(cls) { const c = db.settings().company || {}; return c.logo ? h('span', { class: (cls || 'colo') + ' img' }, h('img', { src: c.logo, alt: '' })) : h('span', { class: cls || 'colo', style: brandStyle() }, h('span', { raw: ui.initials(c.name || 'F') })); }
   /* the menus are drawn again after every step: whoever moves with the keyboard stays on the same button */
   const nameOf = (b) => b.getAttribute('aria-label') || (b.querySelector('span') || b).textContent;
+  const navOpen = () => FC.pref('navOpen', {}) || {};
+  const setOpen = (id, open, quiet) => { FC.setPref('navOpen', Object.assign({}, navOpen(), { [id]: open })); if (!quiet) paintNav(); };
   function paintNav() {
     const was = doc.activeElement, box = was && was.matches('button') ? ['#fcSide', '#fcTop', '#fcTabs'].map($).find((x) => x && x.contains(was)) : null, name = box ? nameOf(was).replace(/\d+/g, '') : '';
     drawNav();
@@ -79,13 +81,13 @@
   }
   function drawNav() {
     const side = $('#fcSide'), c = db.settings().company || {}, me = FC.me();
-    const mods = list(), G = FC.edition.groups || [], inG = G.flatMap((g) => g[1]), order = G.flatMap(([label, ids]) => { const l = ids.map((id) => mods.find((m) => m.id === id)).filter(Boolean); return l.length ? [{ head: label }].concat(l) : []; }).concat(mods.filter((m) => !inG.includes(m.id)));
+    const mods = list(), G = FC.edition.groups || [], inG = G.flatMap((g) => g[1]), order = G.flatMap(([label, ids]) => { const l = ids.map((id) => mods.find((m) => m.id === id)).filter(Boolean); return l.length ? [{ head: label || '' }].concat(l) : []; }).concat(mods.filter((m) => !inG.includes(m.id)));
     const nav = h('nav', { class: 'fcnav', 'aria-label': 'Modules' }, order.map((m) => {
-      if (m.head) return h('div', { class: 'ngroup' }, m.head);
-      const pages = pagesOf(m), solo = pages.length < 2, on = route.mod === m.id, isOpen = !solo && (openMod ? openMod === m.id : on);
+      if (m.head != null) return m.head ? h('div', { class: 'ngroup' }, m.head) : h('div', { class: 'ngroup line', 'aria-hidden': 'true' });
+      const pages = pagesOf(m), solo = pages.length < 2, on = route.mod === m.id, mine = navOpen()[m.id], isOpen = !solo && (mine != null ? mine : on);      // as many open as you like; the page you are on opens by itself
       const badge = m.badge ? m.badge() : 0;
       return h('div', { class: 'nm' + (on ? ' on' : '') + (isOpen ? ' open' : '') + (solo ? ' solo' : '') },
-        h('button', { type: 'button', title: m.name, 'aria-expanded': solo ? null : String(isOpen), onclick: () => { if (solo) { go(m.id + (pages[0] && pages[0].id ? '/' + pages[0].id : '')); return; } if (isOpen && on) { openMod = openMod === '-' ? '' : '-'; paintNav(); return; } openMod = ''; go(m.id + '/' + pages[0].id); } }, icon(m.icon), h('span', {}, m.name), badge ? h('b', { class: 'nbadge hot' }, String(badge)) : null, solo ? null : icon('chev', 'chev' + (badge ? ' tight' : ''))),
+        h('button', { type: 'button', title: m.name, 'aria-expanded': solo ? null : String(isOpen), onclick: () => { if (solo) { go(m.id + (pages[0] && pages[0].id ? '/' + pages[0].id : '')); return; } if (on || isOpen) { setOpen(m.id, !isOpen); return; } setOpen(m.id, true, true); go(m.id + '/' + pages[0].id); } }, icon(m.icon), h('span', {}, m.name), badge ? h('b', { class: 'nbadge hot' }, String(badge)) : null, solo ? null : icon('chev', 'chev' + (badge ? ' tight' : ''))),
         solo ? null : h('div', { class: 'nsub' }, pages.map((p) => { const n = p.badge ? p.badge() : 0, cur = on && (route.page ? route.page === p.id : p === pages[0]); return h('button', { type: 'button', class: cur ? 'on' : '', 'aria-current': cur ? 'page' : null, onclick: () => go(`${m.id}/${p.id}`) }, h('span', {}, p.name), n ? h('b', { class: 'nbadge' }, String(n)) : null); })));
     }));
     const old = side.querySelector('.fcnav'), y = old ? old.scrollTop : 0;
@@ -184,7 +186,7 @@
     doc.body.classList.toggle('mini', !!FC.pref('mini', false));
     route = parse(root.location.hash);
     if (!root.location.hash) root.history.replaceState(null, '', '#/home');
-    root.addEventListener('hashchange', () => { route = parse(root.location.hash); ui.closeAll(); openMod = ''; render(); });
+    root.addEventListener('hashchange', () => { const was = route.mod; route = parse(root.location.hash); if (route.mod !== was && navOpen()[route.mod] === false) setOpen(route.mod, true, true); ui.closeAll(); openMod = ''; render(); });      // arriving in a module opens it in the menu
     doc.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!doc.querySelector('dialog.cmd')) command(); } if (e.key === 'Escape') doc.body.classList.remove('menu'); });
     $('#fcScrim').addEventListener('click', () => doc.body.classList.remove('menu'));
     let queued = 0;

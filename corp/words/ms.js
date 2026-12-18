@@ -7116,5 +7116,6 @@
     "Reset the demo": "Set semula demo",
     "Win work": "Dapatkan kerja",
     "Do the work": "Laksanakan kerja",
+    "Departments": "Jabatan",
   });
 })(typeof window !== 'undefined' ? window : globalThis);

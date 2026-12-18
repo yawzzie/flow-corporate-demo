@@ -12,8 +12,8 @@
     version: '1.0 demo',
     storage: 'flowcorp',                              // the start of every storage name this edition uses, so two editions never share data
     modules: ['home', 'marketing', 'sales', 'operations', 'hr', 'finance', 'company', 'assistant', 'admin'],
-    // the side menu follows a working day: what needs me, winning work, doing it, people, money, the company itself
-    groups: [['Today', ['home', 'assistant']], ['Win work', ['marketing', 'sales']], ['Do the work', ['operations']], ['People', ['hr']], ['Money', ['finance']], ['Company', ['company', 'admin']]],
+    // the side menu: what needs me first, then the departments, then the settings (a group without a name is a thin line)
+    groups: [['Overview', ['home', 'assistant']], ['Departments', ['marketing', 'sales', 'operations', 'hr', 'finance', 'company']], ['', ['admin']]],
     locked: ['home', 'admin'],                        // these can't be switched off
     sample: 'aircond',                                // which sample company (corp/data) the demo opens with
     // the name and logo the demo company shows (the logo picture is in corp/data/brand-logo.js); the records stay made up

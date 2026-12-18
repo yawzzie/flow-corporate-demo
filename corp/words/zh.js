@@ -7118,5 +7118,6 @@
     "Reset the demo": "重置演示",
     "Win work": "拿下生意",
     "Do the work": "执行工作",
+    "Departments": "部门",
   });
 })(typeof window !== 'undefined' ? window : globalThis);
