@@ -275,6 +275,7 @@
   function sampleLines(accId) {
     const t = today(), from = addDays(t, -14), acc = db.get('accounts', accId), up = (s) => FC.norm(s).replace(/[^a-z0-9 ]/g, ' ').replace(/\b(sdn|bhd)\b/g, '').replace(/\s+/g, ' ').trim().toUpperCase(), L = [], put = (d, desc, v) => L.push({ d, desc, v });
     db.where('payments', (p) => p.accId === accId && p.date > from && p.date <= t && !p.bankId).forEach((p) => put(p.date, p.dir === 'in' ? (p.method === 'Card and DuitNow' ? 'MERCHANT SETTLEMENT CARD DUITNOW QR' : `IBG CREDIT ${up(p.party).slice(0, 24)}`) : p.kind === 'statutory' ? 'FPX KWSP PERKESO LHDN' : `IBFT DEBIT ${up(p.party).slice(0, 24)}`, p.dir === 'in' ? p.amount : -p.amount));
+    const known = sum(L, (x) => x.v);      // what Flow has already matched with an earlier statement is in the opening balance
     const wd = (n) => { let d = addDays(t, -n); while (FC.isWeekend(d) || X.holiday(d)) d = addDays(d, -1); return d > from ? d : t; }, open = X.openInvoices().filter((i) => !i.dispute && i.due <= addDays(t, 2)), ok = (c) => c && c.type !== 'Counter' && !X.habit(c.id).stopped, g = FC.group(open, (i) => i.cusId), used = new Set();
     const two = Object.keys(g).map((c) => ({ c: db.get('customers', c), l: g[c].sort(FC.by((i) => i.due)) })).filter((x) => ok(x.c) && x.l.length >= 2).sort((a, b) => sum(a.l.slice(0, 2), X.balance) - sum(b.l.slice(0, 2), X.balance)).find((x) => x.l.length === 2) || null;
     if (two) { put(wd(1), `IBG CREDIT ${up(two.c.name).slice(0, 22)}`, r2(sum(two.l.slice(0, 2), X.balance))); used.add(two.c.id); }
@@ -286,7 +287,7 @@
     const c = left()[0]; if (c) { take(c); put(wd(1), `IBG CREDIT ${short(db.get('customers', c.cusId).name)} ${c.no}`, r2(X.balance(c) + 500)); }
     const n = free()[0]; if (n) put(wd(5), `DUITNOW TRANSFER ${short(n.name)} INV-${t.slice(2, 4)}${t.slice(5, 7)}-199`, 1250);
     put(wd(3), 'SERVICE CHARGE CORPORATE BANKING', -21.2); put(wd(5), 'DEBIT CARD SYARIKAT ALAT TULIS JAYA', -186.4);
-    L.sort(FC.by((x) => x.d)); let bal = X.accBalance(acc, from); const first = bal; return { acc, first, from: addDays(from, 1), to: t, rows: L.map((x) => { bal = r2(bal + x.v); return Object.assign(x, { bal }); }), last: bal };
+    L.sort(FC.by((x) => x.d)); let bal = r2(X.accBalance(acc, t) - known); const first = bal; return { acc, first, from: addDays(from, 1), to: t, rows: L.map((x) => { bal = r2(bal + x.v); return Object.assign(x, { bal }); }), last: bal };
   }
   const dmy = (d) => d.split('-').reverse().join('/');
   function sampleStatement(accId) {      // the same as a CSV

@@ -207,6 +207,9 @@
     tk('Van WXX 1021 pulls to the left when braking', 'Vehicles', 'e20', 'e14', 'High', 'In progress', 4, 'It started this morning on the way to Setapak. Feels worse when the van is full.', { msgs: [{ by: 'e14', at: ago(2.5), text: 'Booked at the workshop tomorrow at 8.30 am. Please take Van WXX 1022 for today.' }] }); tk('How do I claim toll without a receipt?', 'Finance', 'e20', 'e3', 'Normal', 'Resolved', 120, 'The toll gate does not print anything.', { doneAt: ago(117), msgs: [{ by: 'e3', at: ago(117), text: 'No receipt needed for toll. We take it from the Touch \'n Go statement: see the Claims policy, paragraph 4.' }] });
     [['Meeting room', 0, '10:00', '11:00', 'e8', 'Sales stand-up'], ['Meeting room', 1, '14:30', '15:30', 'e14', 'Setapak handover plan'], ['Projector', 1, '10:00', '12:00', 'e9', 'Hotel Lembayu presentation'], ['Van WXX 1021', 2, '08:00', '13:00', 'e20', 'Workshop, brakes'], ['Meeting room', 3, '15:00', '16:00', 'e6', 'Interview, technician']].forEach(([room, w, from, to, who, title]) => put('bookings', { id: id('boo'), room, date: w ? wd(w) : t0, from, to, who, title }));
 
+    // an earlier bank statement is matched already: only the newest three payments are still open, so the sample statement has ten lines
+    D.payments.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(0, -3).forEach((p) => { p.bankId = 'earlier'; });
+
     /* ---------- waiting for approval, the balances, the months before and the activity log ---------- */
     db.replace(D);
     const X = FC.x, ask = (o, when) => { const a = FC.approvals.request(o); a.at = when; a.createdAt = when; return a; }, did = (o, from, to) => { const a = ask(o, from); if (a.status === 'Approved') return; a.steps.forEach((s) => { s.status = 'approved'; s.at = to; s.doneBy = s.id; }); a.step = a.steps.length - 1; a.status = 'Approved'; };
