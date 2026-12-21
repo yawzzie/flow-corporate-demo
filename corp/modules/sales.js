@@ -388,7 +388,7 @@
   function customers() {
     const all = db.where('customers', (c) => c.type !== 'Counter'), money = FC.can('finance', 'view') || canEdit(), edit = editCus();
     const acts = edit ? [lead() && sellers().length > 1 ? ui.btn('Hand over', { icon: 'swap', onclick: () => handOver() }) : null, ui.btn('New customer', { icon: 'plus', kind: 'primary', onclick: () => editCustomer() })] : null;
-    if (!all.length) return ui.page({ title: 'Customers' }, ui.card(null, {}, ui.empty({ icon: 'building', title: 'No customers yet', action: edit ? h('div', { class: 'rowx', style: { justifyContent: 'center' } }, ui.btn('Scan a name card', { icon: 'card', onclick: () => FC.go('sales/cards') }), ui.btn('New customer', { icon: 'plus', kind: 'primary', onclick: () => editCustomer() })) : null })));
+    if (!all.length) return ui.page({ title: 'Customers' }, ui.card(null, {}, ui.empty({ icon: 'building', title: 'No customers yet', action: edit ? h('div', { class: 'rowx', style: { justifyContent: 'center' } }, ui.btn('Scan a name card', { icon: 'card', go: 'sales/cards' }), ui.btn('New customer', { icon: 'plus', kind: 'primary', onclick: () => editCustomer() })) : null })));
     const info = new Map(all.map((c) => [c.id, { h: X.habit(c.id), see: seeOwed(c), cr: X.credit(c.id), miss: missing(c) }])), I = (c) => info.get(c.id), lateOf = (c) => sum(I(c).h.open.filter((i) => X.daysLate(i) > 0), X.balance), seen = all.filter((c) => I(c).see), only = (id) => { ui.setFilter('sal-cus' + (justMe() ? me().id : ''), id); FC.refresh(); };
     const owed = sum(seen, (c) => I(c).h.owed), late = sum(seen, lateOf), over = seen.filter((c) => I(c).cr.over), miss = all.filter((c) => I(c).miss.length), risk = seen.filter((c) => ['At risk', 'Getting slower'].includes(I(c).h.label)), gone1 = lead() ? leavers()[0] : null, stop = seen.filter((c) => I(c).h.stopped).sort((a, b) => I(b).h.owed - I(a).h.owed)[0];
     const cols = [{ label: 'Customer', main: true, get: (c) => c.name, cell: (c) => h('div', { class: 'who' }, ui.avatar(c.name, 'sm'), h('span', {}, h('b', { raw: c.name }), h('small', { raw: [c.contact, T(KIND[c.type] || c.type)].filter(Boolean).join(' · ') }))) },
@@ -595,11 +595,11 @@
 
   /* ---------- hand in to the frame ---------- */
   FC.opener('deals', openDeal); FC.opener('customers', openCustomer);
-  FC.finder((w, hit) => (FC.sees('sales', 'view') ? db.where('customers', (c) => hit(`${c.name} ${c.contact || ''} ${c.phone || ''}`)).slice(0, 5).map((c) => ({ name: c.name, sub: [c.contact, T('Customer')].filter(Boolean).join(' · '), icon: 'building', kind: T('Customer'), run: () => FC.open('customers', c.id) })) : []));
-  FC.finder((w, hit) => (FC.sees('sales', 'view') ? db.where('deals', (d) => hit(`${d.title} ${cusOf(d).name}`)).sort(FC.by((d) => d.date, -1)).slice(0, 4).map((d) => ({ name: d.title, sub: `${cusOf(d).name} · ${rm0(d.value)} · ${T(d.stage)}`, icon: 'handshake', kind: T('Deal'), run: () => FC.open('deals', d.id) })) : []));
-  FC.action({ name: 'New deal', icon: 'handshake', module: 'sales', need: 'edit', hint: 'Somebody asked for a price', run: () => FC.newDeal() });
-  FC.action({ name: 'New customer', icon: 'building', module: 'sales', need: 'edit', hint: 'With the e-invoice details', run: () => editCustomer() });
-  FC.action({ name: 'Log a call or visit', icon: 'mic', module: 'sales', need: 'edit', hint: 'Say it, Flow fills it in', run: tellAnywhere });
+  FC.finder('sales/customers', (w, hit) => (FC.sees('sales', 'view') ? db.where('customers', (c) => hit(`${c.name} ${c.contact || ''} ${c.phone || ''}`)).slice(0, 5).map((c) => ({ name: c.name, sub: [c.contact, T('Customer')].filter(Boolean).join(' · '), icon: 'building', kind: T('Customer'), run: () => FC.open('customers', c.id) })) : []));
+  FC.finder('sales/pipeline', (w, hit) => (FC.sees('sales', 'view') ? db.where('deals', (d) => hit(`${d.title} ${cusOf(d).name}`)).sort(FC.by((d) => d.date, -1)).slice(0, 4).map((d) => ({ name: d.title, sub: `${cusOf(d).name} · ${rm0(d.value)} · ${T(d.stage)}`, icon: 'handshake', kind: T('Deal'), run: () => FC.open('deals', d.id) })) : []));
+  FC.action({ name: 'New deal', icon: 'handshake', module: 'sales', tab: 'sales/pipeline', need: 'edit', hint: 'Somebody asked for a price', run: () => FC.newDeal() });
+  FC.action({ name: 'New customer', icon: 'building', module: 'sales', tab: 'sales/customers', need: 'edit', hint: 'With the e-invoice details', run: () => editCustomer() });
+  FC.action({ name: 'Log a call or visit', icon: 'mic', module: 'sales', tab: 'sales/customers', need: 'edit', hint: 'Say it, Flow fills it in', run: tellAnywhere });
 
   FC.module({ id: 'sales', name: 'Sales', icon: 'handshake', need: 'view', pages: [
     { o: 1, id: 'pipeline', name: 'Pipeline', icon: 'board', render: pipeline, also: 'deals jualan 销售 商机' },

@@ -15,7 +15,12 @@
     // the side menu: what needs me first, then the departments, then the settings (a group without a name is a thin line)
     groups: [['Overview', ['home', 'assistant']], ['Departments', ['marketing', 'sales', 'operations', 'hr', 'finance', 'company']], ['', ['admin']]],
     locked: ['home', 'admin'],                        // these can't be switched off
-    sample: 'aircond',                                // which sample company (corp/data) the demo opens with
+    lockedTabs: ['home/today', 'home/approvals', 'admin'],      // the same for single tabs: requests must always have somewhere to go
+    // a tab that has nothing to work with unless another tab is on: they are switched off and on together (Admin > Modules)
+    needs: { 'marketing/results': ['marketing/campaigns'], 'marketing/capture': ['marketing/leads'], 'sales/pipeline': ['sales/customers'], 'sales/follow': ['sales/pipeline'], 'sales/quotes': ['sales/customers', 'sales/prices'],
+      'operations/buy': ['operations/stock', 'operations/orders'], 'operations/orders': ['operations/suppliers'], 'hr/leave': ['hr/people'], 'hr/attendance': ['hr/people'], 'hr/claims': ['hr/people'], 'hr/payroll': ['hr/people'], 'hr/joining': ['hr/people'],
+      'finance/collect': ['finance/invoices'], 'finance/bank': ['finance/invoices'], 'finance/budgets': ['finance/expenses'] },
+    sample: 'light',                                  // which sample company (corp/data) the demo opens with
     // the name and logo the demo company shows (the logo picture is in corp/data/brand-logo.js); the records stay made up
     brand: { name: 'WFC Systems', short: 'WFC Systems', email: 'hello@wfc.example', web: 'wfc.example', logo: '', color: '#0060c0', color2: '#3d8bff' },
     // a fixed setup fee and a fixed monthly fee; the amounts are typed in by WFC, never guessed here

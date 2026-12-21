@@ -49,7 +49,7 @@
   function strip() {
     const t = X.today(), staff = X.staff(), prob = staff.filter((e) => e.status === 'Probation').sort(FC.by((e) => e.confirm || '')), perm = staff.filter((e) => e.permit && diff(today(), e.permit) <= 90).sort(FC.by((e) => e.permit)), es = (l) => l.map((z) => z.e);
     const cell = (n, label, sub, tone, run) => h('button', { type: 'button', class: 'hr-cell ' + (n ? tone : ''), onclick: run }, h('b', { raw: String(n) }), h('span', {}, label), h('small', { raw: sub || '' }));
-    return h('section', { class: 'fcard hr-strip', 'aria-label': 'People today' }, h('header', {}, h('div', {}, h('h3', {}, 'People today'), h('p', { raw: t.work ? fDay(today()) : `${fDay(today())}: ${T((X.holiday(today()) || {}).name || 'Rest day')}` })), ui.linkBtn('Attendance', () => FC.go('hr/attendance'), 'arrow')),
+    return h('section', { class: 'fcard hr-strip', 'aria-label': 'People today' }, h('header', {}, h('div', {}, h('h3', {}, 'People today'), h('p', { raw: t.work ? fDay(today()) : `${fDay(today())}: ${T((X.holiday(today()) || {}).name || 'Rest day')}` })), ui.linkBtn('Attendance', 'hr/attendance', 'arrow')),
       h('div', { class: 'hr-cells' },
         cell(t.in.length, 'Clocked in', FC.narrow() ? T('of {n}', { n: t.clock.length }) : T('of {n} who clock in', { n: t.clock.length }), 'ok', () => whoPanel('In today', t.in, (z) => sayDay(z.x))), cell(t.away.length, 'Away', some(es(t.away)), 'go', () => whoPanel('Away today', t.away, (z) => sayDay(z.x))),
         cell(t.late.length, 'Came late', some(es(t.late)), 'wait', () => whoPanel('Late today', t.late, (z) => sayDay(z.x))), cell(t.notyet.length, 'Not clocked in', some(es(t.notyet)), 'wait', () => notInPanel(t.notyet)),
@@ -586,15 +586,15 @@
   /* =====================================================================  HAND IN  ===================================================================== */
   FC.opener('employees', (id) => person(id));
   FC.opener('onboarding', joinPanel);
-  FC.finder((words, hit) => (FC.sees('hr', 'own') ? X.staff().filter((e) => hit(`${e.name} ${e.short || ''} ${hrSees() ? e.position : ''} ${e.dept}`)).slice(0, 6).map((e) => ({ name: e.name, sub: T(e.dept), icon: 'user', kind: T('Person'), run: () => FC.open('employees', e.id) })) : []));
-  FC.finder((words, hit) => (hrSees() && !hst().blind ? db.all('candidates').filter((c) => hit(c.name)).slice(0, 3).map((c) => ({ name: c.name, sub: jobOf(c).title, icon: 'user', kind: T('Candidate'), run: () => FC.open('candidates', c.id) })) : []));
-  FC.action({ name: 'Apply for leave', icon: 'calendar', module: 'hr', need: 'own', run: () => FC.applyLeave(), hint: 'Counts the days and checks for clashes' });
-  FC.action({ name: 'New person', icon: 'user', module: 'hr', need: 'edit', run: () => newPerson(), hint: 'Record, checklist and official dates' });
+  FC.finder('hr/people', (words, hit) => (FC.sees('hr', 'own') ? X.staff().filter((e) => hit(`${e.name} ${e.short || ''} ${hrSees() ? e.position : ''} ${e.dept}`)).slice(0, 6).map((e) => ({ name: e.name, sub: T(e.dept), icon: 'user', kind: T('Person'), run: () => FC.open('employees', e.id) })) : []));
+  FC.finder('hr/hiring', (words, hit) => (hrSees() && !hst().blind ? db.all('candidates').filter((c) => hit(c.name)).slice(0, 3).map((c) => ({ name: c.name, sub: jobOf(c).title, icon: 'user', kind: T('Candidate'), run: () => FC.open('candidates', c.id) })) : []));
+  FC.action({ name: 'Apply for leave', icon: 'calendar', module: 'hr', tab: 'hr/leave', need: 'own', run: () => FC.applyLeave(), hint: 'Counts the days and checks for clashes' });
+  FC.action({ name: 'New person', icon: 'user', module: 'hr', tab: 'hr/people', need: 'edit', run: () => newPerson(), hint: 'Record, checklist and official dates' });
   FC.on('started', () => F.dueRaises());
 
   FC.module({ id: 'hr', name: 'HR', icon: 'people', pages: [
     { o: 1, id: 'people', name: 'People', icon: 'people', render: people, also: 'staff employee directory kakitangan pekerja 员工 同事 org chart' },
-    { o: 2, id: 'leave', name: 'Leave', icon: 'calendar', render: leave, badge: () => A.waiting().filter((a) => a.kind === 'leave').length, also: 'cuti holiday mc 请假 年假' },
+    { o: 2, id: 'leave', name: 'Leave', icon: 'calendar', render: leave, badge: () => A.waiting().filter((a) => a.kind === 'leave').length, also: 'borang cuti leave form holiday mc 请假 年假' },
     { o: 3, id: 'attendance', name: 'Attendance', icon: 'clock', render: attendance, badge: () => (hrSees() || isLead() ? open().length : 0), also: 'clock in punch overtime kehadiran 打卡 加班' },
     { o: 6, id: 'hiring', name: 'Recruitment', icon: 'search', need: 'view', render: hiring, badge: () => db.all('candidates').filter((c) => c.stage === 'New' && (db.get('jobs', c.jobId) || {}).status === 'Open').length, also: 'hiring candidate cv interview jawatan calon 招聘' },
     { o: 7, id: 'joining', name: 'Onboarding', icon: 'flag', render: joining, show: () => hrSees() || joiners().length > 0, badge: () => (hrSees() ? joiners().reduce((n, { o }) => n + o.items.filter((i) => !i.done && i.due < today()).length, 0) : 0), also: 'new joiner probation checklist pekerja baru 新员工 试用期' }] });

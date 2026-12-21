@@ -13,21 +13,24 @@
   const module_ = (m) => { const had = modules[m.id]; modules[m.id] = Object.assign({}, had, m, { pages: (had ? had.pages : []).concat(m.pages || []).sort(FC.by((p) => p.o || 50)) }); };
   const action = (a) => actions.push(a);                    // { name, icon, module, need, run, hint }: the New menu and the search box
   const opener = (c, f) => { openers[c] = f; };             // how a record of this kind is shown
-  const open = (c, id) => { const k = c || db.COLLECTIONS.find((x) => db.get(x, id)); if (openers[k]) openers[k](id); };      // no kind given: the record is looked up by its id
-  const finder = (f) => finders.push(f);                    // (words) => [{ name, sub, icon, run }]
+  const nameOfTab = (key) => { const [a, b] = String(key).split('/'), m = modules[a], p = m && m.pages.find((x) => x.id === b); return p && FC.has(a) ? p.name : m ? m.name : ''; }, offNow = (key) => ui.toast(T('“{x}” is switched off', { x: T(nameOfTab(key)) }), { icon: 'lock' });
+  const open = (c, id) => { const k = c || db.COLLECTIONS.find((x) => db.get(x, id)), tab = FC.TAB[k]; if (tab && !FC.has(tab)) return offNow(tab); return openers[k] ? openers[k](id) : undefined; };      // no kind given: the record is looked up by its id
+  const finder = (tab, f) => finders.push({ tab, f });      // (words) => [{ name, sub, icon, run }], left out while that tab is off
 
-  const list = () => FC.edition.modules.map((id) => modules[id]).filter((m) => m && FC.sees(m.id, m.need || 'own'));
-  const pagesOf = (m) => m.pages.filter((p) => !p.hidden && FC.can(m.id, p.need || m.need || 'own') && (!p.show || p.show()));
-  const allActions = () => actions.filter((a) => FC.sees(a.module, a.need || 'own'));
+  const mayPage = (m, p) => FC.has(`${m.id}/${p.id}`) && FC.can(m.id, p.need || m.need || 'own') && (!p.show || p.show());
+  const pagesOf = (m) => m.pages.filter((p) => !p.hidden && mayPage(m, p));
+  const list = () => FC.edition.modules.map((id) => modules[id]).filter((m) => m && FC.sees(m.id, m.need || 'own') && pagesOf(m).length);
+  const tabKeys = () => FC.edition.modules.flatMap((id) => (modules[id] ? modules[id].pages.filter((p) => !p.hidden).map((p) => `${id}/${p.id}`) : [])).filter((k) => !FC.tabLocked(k));      // every tab that can be switched off
+  const allActions = () => actions.filter((a) => FC.sees(a.module, a.need || 'own') && (!a.tab || FC.has(a.tab)));
 
   /* ---------- addresses ---------- */
   const plain = (t) => { try { return decodeURIComponent(t); } catch (e) { return t; } };      // a broken address (#/%) opens the "not available" page instead of stopping the app
   const parse = (hash) => { const p = String(hash || '').replace(/^#\/?/, '').split('/').map(plain); return { mod: p[0] || 'home', page: p[1] || '', arg: p[2] || '' }; };
-  function go(to) { const hash = '#/' + to; if (root.location.hash === hash) render(true); else root.location.hash = hash; }
+  function go(to) { if (!FC.has(to)) { offNow(to); return; } const hash = '#/' + to; if (root.location.hash === hash) render(true); else root.location.hash = hash; }
   function resolve(r) {
     const m = modules[r.mod];
     if (!m || !FC.sees(m.id, m.need || 'own')) return null;
-    const pages = m.pages.filter((p) => FC.can(m.id, p.need || m.need || 'own') && (!p.show || p.show()));
+    const pages = m.pages.filter((p) => mayPage(m, p));
     return { m, p: pages.find((p) => p.id === r.page) || (r.page ? null : pages[0]) };
   }
 
@@ -38,7 +41,8 @@
     doc.body.classList.remove('menu');
     if (!r || !r.p) {
       tool('');
-      box.textContent = ''; box.append(ui.page({ title: 'This page is not available' }, ui.card(null, {}, ui.empty({ icon: 'lock', title: T('{who} can\'t open this page', { who: (FC.me() || {}).name || '' }), action: ui.btn('Go to Home', { kind: 'primary', onclick: () => go('home') }) }))));
+      const off = modules[route.mod] && !FC.has(route.mod + (route.page ? '/' + route.page : ''));
+      box.textContent = ''; box.append(ui.page({ title: 'This page is not available' }, ui.card(null, {}, ui.empty({ icon: 'lock', title: off ? T('“{x}” is switched off', { x: T(nameOfTab(route.mod + '/' + route.page)) }) : T('{who} can\'t open this page', { who: (FC.me() || {}).name || '' }), action: ui.btn('Go to Home', { kind: 'primary', onclick: () => go('home') }) }))));
       paintNav(); return;
     }
     if (r.p.tool) { box.textContent = ''; tool(r.p.tool, r.p); } else {
@@ -101,14 +105,14 @@
       (() => { const r = resolve(route); if (!r || !r.p) return null; const sub = r.p.name && r.p.name !== r.m.name && r.m.pages.length > 1; return h('nav', { class: 'crumb', 'aria-label': 'You are here' }, sub ? h('button', { type: 'button', onclick: () => go(r.m.id) }, r.m.name) : h('b', {}, r.m.name), sub ? h('span', { class: 'sep', 'aria-hidden': 'true' }, '/') : null, sub ? h('b', {}, r.p.name) : null); })(),
       h('button', { class: 'fcsearch', type: 'button', onclick: () => command() }, icon('search'), h('span', { class: 'wide' }, 'Search or jump to anything'), h('span', { class: 'narrow' }, 'Search'), h('kbd', { raw: 'Ctrl K' })),
       h('span', { class: 'topsp' }),
-      FC.sees('assistant') ? h('button', { class: 'tbtn ask', type: 'button', title: 'Ask Flow', 'aria-label': 'Ask Flow', onclick: () => go('assistant') }, icon('spark'), h('span', {}, 'Ask Flow')) : null,
+      FC.sees('assistant/ask') ? h('button', { class: 'tbtn ask', type: 'button', title: 'Ask Flow', 'aria-label': 'Ask Flow', onclick: () => go('assistant') }, icon('spark'), h('span', {}, 'Ask Flow')) : null,
       h('button', { class: 'tbtn new', type: 'button', title: 'New', 'aria-label': 'New', onclick: (e) => createMenu(e.currentTarget) }, icon('plus'), h('span', {}, 'New')),
       h('button', { class: 'tbtn tlang', type: 'button', title: 'Language', 'aria-label': 'Language', onclick: (e) => langMenu(e.currentTarget) }, h('span', { raw: { en: 'EN', ms: 'BM', zh: '中' }[FC.lang()] })),
       h('button', { class: 'tbtn', type: 'button', title: 'Notices', 'aria-label': T('Notices') + (fresh ? ` (${fresh})` : ''), onclick: bell }, icon('bell'), fresh ? h('b', { class: 'dot' }, String(Math.min(fresh, 99))) : null),
       h('button', { class: 'viewas', type: 'button', title: 'Viewing as', 'aria-label': T('Viewing as') + ' ' + (me ? me.name : ''), onclick: (e) => whoMenu(e.currentTarget) }, ui.avatar(me ? me.id : '?', 'sm'), h('span', {}, h('b', { raw: me ? me.short || me.name.split(' ')[0] : '' }), h('small', {}, me ? FC.roles()[me.role].name : '')), icon('down')));
     // the phone's tab bar
     const tab = (id, name, ic, on, n, cls) => h('button', { type: 'button', class: (on ? 'on ' : '') + (cls || ''), 'aria-label': name, onclick: id }, icon(ic), cls ? null : h('span', {}, name), n ? h('b', { class: 'dot' }, String(n)) : null);
-    $('#fcTabs').replaceChildren(tab(() => go('home'), 'Home', 'home', route.mod === 'home' && route.page !== 'approvals'), tab(() => go('home/approvals'), 'Approvals', 'check', route.page === 'approvals', waiting), tab((e) => createMenu(e.currentTarget), 'New', 'plus', false, 0, 'plus'), FC.sees('assistant') ? tab(() => go('assistant'), 'Ask Flow', 'spark', route.mod === 'assistant') : tab(() => go('home/tasks'), 'Tasks', 'task', route.page === 'tasks'), tab(() => doc.body.classList.add('menu'), 'Menu', 'menu', false));
+    $('#fcTabs').replaceChildren(...[tab(() => go('home'), 'Home', 'home', route.mod === 'home' && route.page !== 'approvals'), tab(() => go('home/approvals'), 'Approvals', 'check', route.page === 'approvals', waiting), tab((e) => createMenu(e.currentTarget), 'New', 'plus', false, 0, 'plus'), FC.sees('assistant/ask') ? tab(() => go('assistant'), 'Ask Flow', 'spark', route.mod === 'assistant') : FC.has('home/tasks') ? tab(() => go('home/tasks'), 'Tasks', 'task', route.page === 'tasks') : null, tab(() => doc.body.classList.add('menu'), 'Menu', 'menu', false)].filter(Boolean));
   }
 
   const createMenu = (a) => ui.menu(a, [{ head: 'New' }].concat(allActions().map((x) => ({ name: x.name, icon: x.icon, sub: x.hint, run: x.run }))), { two: true });
@@ -122,7 +126,7 @@
       ...(st.demo ? cast.map((e) => ({ raw: e.name, sub: T(e.position), node: ui.avatar(e.id, 'sm'), on: me && e.id === me.id, run: () => become(e.id) })) : []),
       st.demo ? '-' : null,
       st.demo ? { name: 'Use my logo', icon: 'upload', run: () => FC.demo.brand() } : null, st.demo ? { name: 'Reset the demo', icon: 'refresh', run: () => FC.demo.reset() } : null, st.demo ? '-' : null,
-      item('#btnWallet', 'My receipts', 'receipt'), item('#btnRemind', 'Claim reminders', 'bell'), item('#btnInstall', 'Put Flow on my phone', 'phone'), item('#btnSettings', 'Claim tool settings', 'gear'),
+      item('#btnInstall', 'Put Flow on my phone', 'phone'),      // My receipts, Claim reminders and Claim tool settings only served the old claim form, which left the menu with it (modules/pay.js)
       FC.can('admin', 'view') ? { name: 'Company settings', icon: 'building', run: () => go('admin') } : null,
       { name: 'Leave this session', icon: 'out', run: () => $('#btnSignOut').click() },
     ]);
@@ -138,12 +142,12 @@
   function notices() {
     const seen = new Set(FC.pref('seen', []));
     const a = FC.approvals.waiting().map((x) => ({ id: 'ap:' + x.id, tone: 'go', icon: 'check', title: x.title, text: T('Waiting for your approval'), big: x.amount ? FC.rm0(x.amount) : '', go: 'home/approvals' }));
-    return a.concat(FC.allAlerts()).map((x) => Object.assign({ seen: seen.has(x.id) }, x));
+    return a.concat(FC.allAlerts()).slice(0, 10).map((x) => Object.assign({ seen: seen.has(x.id) }, x));
   }
   function bell() {
     const l = notices(), mixed = l.some((n) => n.seen);      // all new: no need to say it on every line
     ui.panel({ title: 'Notices', live: false,
-      body: (api) => (l.length ? h('div', { class: 'ilist' }, l.slice(0, 30).map((n) => h('button', { class: 'irow', type: 'button', onclick: () => { api.close(); run(n); } }, h('span', { class: 'iic ' + (n.tone || '') }, icon(n.icon || 'bell')), h('div', {}, h('b', { raw: n.title }), n.chip || n.text ? h('small', { raw: n.chip || n.text }) : null), n.big ? h('span', { class: 'iend tnum', raw: n.big }) : null, n.seen || !mixed ? null : h('span', { class: 'pill go' }, 'New')))) : ui.empty({ icon: 'check', title: 'Nothing needs you' })),
+      body: (api) => (l.length ? h('div', { class: 'ilist' }, l.map((n) => h('button', { class: 'irow', type: 'button', onclick: () => { api.close(); run(n); } }, h('span', { class: 'iic ' + (n.tone || '') }, icon(n.icon || 'bell')), h('div', {}, h('b', { raw: n.title }), n.chip || n.text ? h('small', { raw: n.chip || n.text }) : null), n.big ? h('span', { class: 'iend tnum', raw: n.big }) : null, n.seen || !mixed ? null : h('span', { class: 'pill go' }, 'New')))) : ui.empty({ icon: 'check', title: 'Nothing needs you' })),
       onclose: () => { FC.setPref('seen', FC.uniq(l.map((n) => n.id))); paintNav(); } });
   }
   const run = (n) => { if (n.run) n.run(); else if (n.go) go(n.go); };
@@ -162,8 +166,8 @@
       const isQ = /\?$/.test(q) || /^(how|what|who|which|when|why|show|berapa|siapa|apa|bila|mana|谁|多少|什么)/.test(q);
       if (!q) items = pages.slice(0, 7).concat(acts.slice(0, 5));
       else {
-        const recs = finders.flatMap((f) => { try { return f(words, hit) || []; } catch (e) { return []; } }).slice(0, 14);
-        items = [].concat(isQ && FC.sees('assistant') ? [ask(inp.value.trim())] : [], pages.filter((p) => hit(p.find)).slice(0, 5), acts.filter((a) => hit(a.find)).slice(0, 4), recs, !isQ && FC.sees('assistant') ? [ask(inp.value.trim())] : []);
+        const recs = finders.filter((x) => FC.has(x.tab)).flatMap(({ f }) => { try { return f(words, hit) || []; } catch (e) { return []; } }).slice(0, 14);
+        items = [].concat(isQ && FC.sees('assistant/ask') ? [ask(inp.value.trim())] : [], pages.filter((p) => hit(p.find)).slice(0, 5), acts.filter((a) => hit(a.find)).slice(0, 4), recs, !isQ && FC.sees('assistant/ask') ? [ask(inp.value.trim())] : []);
       }
       sel = FC.clamp(sel, 0, Math.max(0, items.length - 1));
       out.replaceChildren(...items.map((x, i) => { const b = h('button', { type: 'button', role: 'option', 'aria-selected': String(i === sel), class: i === sel ? 'on' : '', onclick: () => pick(i), onpointermove: () => { if (sel !== i) { sel = i; mark(); } } }, icon(x.icon || 'doc'), h('span', {}, h('b', { raw: x.name }), x.sub ? h('small', { raw: x.sub }) : null), h('em', { raw: x.kind || '' })); return b; }));
@@ -194,5 +198,5 @@
     FC.emit('started');
   }
 
-  Object.assign(FC, { modules, module: module_, action, opener, open, finder, go, start, command, notices, allActions, runNotice: run, become, logo, brandStyle, refresh: () => { shown = ''; if (started) render(); }, route: () => route, list, started: () => started });
+  Object.assign(FC, { modules, module: module_, action, opener, open, finder, tabKeys, go, start, command, notices, allActions, runNotice: run, become, logo, brandStyle, refresh: () => { shown = ''; if (started) render(); }, route: () => route, list, started: () => started });
 })(window);

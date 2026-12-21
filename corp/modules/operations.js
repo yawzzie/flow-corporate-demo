@@ -407,7 +407,7 @@
   }
 
   /* ---------- tasks out of a message or meeting notes ---------- */
-  const SAMPLE = 'Selera Utama handover, notes from this morning\nSuresh to confirm the power supply with the landlord by Friday\nZulaikha please order 4 more rolls of copper pipe tomorrow\nAzlan tolong hantar gambar sebelum dan selepas esok\nAgreed: the outlet opens the morning after we finish\nHazwan call the owner about the opening time next Monday\nUrgent: Raymond to find cover for Hakim before he goes on leave';
+  const SAMPLE = 'Selera Utama handover, notes from this morning\nSuresh to confirm the power supply with the landlord by Friday\nBikram please order 4 more rolls of copper pipe tomorrow\nAzlan tolong hantar gambar sebelum dan selepas esok\nAgreed: the outlet opens the morning after we finish\nKavitha call the owner about the opening time next Monday\nUrgent: Raymond to find cover for Faizal before he goes on leave';
   function marked(text, l) {                             // the words each task came from: person green, date blue
     const out = h('div', { class: 'msgbox ope-src' }), cut = []; l.forEach((k) => { const i = text.indexOf(k.src); if (i < 0) return; const add = (w0, c) => { const w = String(w0 || '').trim(); if (!w) return; const p = text.toLowerCase().indexOf(w.toLowerCase(), i); if (p >= 0 && p < i + k.src.length) cut.push([p, p + w.length, c]); }; add(k.whoWords, 'hl g'); add(k.dueWords, 'hl b'); }); cut.sort((a, b) => a[0] - b[0]); let at = 0; cut.forEach(([a, b, c]) => { if (a < at) return; out.append(text.slice(at, a), h('mark', { class: c, raw: text.slice(a, b) })); at = b; }); out.append(text.slice(at)); return out;
   }
@@ -537,12 +537,12 @@
   /* ---------- what the frame gets ---------- */
   let deepDone = ''; const deep = (c, id) => { if (deepDone === c + id) return; deepDone = c + id; setTimeout(() => FC.open(c, id), 80); };      // an address such as #/operations/assets/ass-1 (from a QR label) opens that record once
   FC.opener('projects', (id) => openJob(id)); FC.opener('tasks', openTask); FC.opener('assets', openAsset);
-  FC.action({ name: 'New task', icon: 'task', module: 'operations', hint: 'For you or someone else', run: () => FC.newTask() });
-  FC.action({ name: 'Add a job', icon: 'tool', module: 'operations', need: 'edit', run: () => newJob() });
-  FC.action({ name: 'Report a problem', icon: 'warn', module: 'operations', hint: 'A tool, a vehicle, a laptop', run: () => trouble() });
-  FC.finder((w, hit) => db.where('projects', (j) => mayOpen(j) && hit(`${j.name} ${j.no} ${j.site || ''} ${cusOf(j).name || ''}`)).slice(0, 5).map((j) => ({ name: j.name, sub: j.no, icon: 'tool', kind: T('Job'), run: () => openJob(j.id) })));
-  FC.finder((w, hit) => db.where('tasks', (t) => t.status !== 'Done' && (seeAll() || t.who === me().id || t.by === me().id) && hit(`${t.title} ${T(t.title)} ${FC.emp(t.who)}`)).slice(0, 4).map((t) => ({ name: T(t.title), sub: FC.empFirst(t.who), icon: 'task', kind: T('Task'), run: () => openTask(t.id) })));
-  FC.finder((w, hit) => db.where('assets', (a) => mayAsset(a) && hit(`${a.name} ${a.tag} ${a.serial || ''} ${FC.emp(a.holder)}`)).slice(0, 4).map((a) => ({ name: a.name, sub: a.tag, icon: catIcon(a.cat), kind: T('Asset'), run: () => openAsset(a.id) })));
+  FC.action({ name: 'New task', icon: 'task', module: 'operations', tab: 'operations/tasks', hint: 'For you or someone else', run: () => FC.newTask() });
+  FC.action({ name: 'Add a job', icon: 'tool', module: 'operations', tab: 'operations/projects', need: 'edit', run: () => newJob() });
+  FC.action({ name: 'Report a problem', icon: 'warn', module: 'operations', tab: 'operations/assets', hint: 'A tool, a vehicle, a laptop', run: () => trouble() });
+  FC.finder('operations/projects', (w, hit) => db.where('projects', (j) => mayOpen(j) && hit(`${j.name} ${j.no} ${j.site || ''} ${cusOf(j).name || ''}`)).slice(0, 5).map((j) => ({ name: j.name, sub: j.no, icon: 'tool', kind: T('Job'), run: () => openJob(j.id) })));
+  FC.finder('operations/tasks', (w, hit) => db.where('tasks', (t) => t.status !== 'Done' && (seeAll() || t.who === me().id || t.by === me().id) && hit(`${t.title} ${T(t.title)} ${FC.emp(t.who)}`)).slice(0, 4).map((t) => ({ name: T(t.title), sub: FC.empFirst(t.who), icon: 'task', kind: T('Task'), run: () => openTask(t.id) })));
+  FC.finder('operations/assets', (w, hit) => db.where('assets', (a) => mayAsset(a) && hit(`${a.name} ${a.tag} ${a.serial || ''} ${FC.emp(a.holder)}`)).slice(0, 4).map((a) => ({ name: a.name, sub: a.tag, icon: catIcon(a.cat), kind: T('Asset'), run: () => openAsset(a.id) })));
   FC.module({ id: 'operations', name: 'Operations', icon: 'tool', pages: [
     { o: 1, id: 'projects', name: 'Projects', icon: 'tool', render: projects, also: 'jobs site gantt timeline margin projek kerja 项目 工程' }, { o: 2, id: 'tasks', name: 'Tasks', icon: 'task', render: tasks, badge: () => (seeAll() ? X.lateTasks().length : X.tasksOf(me().id).filter((t) => t.due && t.due <= today()).length), also: 'to-do workload tugas 任务' },
     { o: 7, id: 'assets', name: 'Assets', icon: 'car', render: assets, also: 'vehicles tools laptop road tax aset kenderaan 资产 车辆' }] });

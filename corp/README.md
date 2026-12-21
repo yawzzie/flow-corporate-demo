@@ -1,7 +1,7 @@
 # Flow Corporate: how it is built
 
 Plain HTML, CSS and JavaScript. No build step, no server, no framework. `index.html` loads the files in order; each adds to the one global, `FC`.
-The original claim, leave and name card tools are still here unchanged (`js/`, `css/`), shown inside the new frame.
+The original claim, leave and name card tools are still here unchanged (`js/`, `css/`), shown inside the new frame. Since 21 December 2026 only Name cards is in the menu: the claim and leave forms are `hidden` pages (end of `corp/modules/pay.js`).
 
 ## Where things are
 
@@ -13,6 +13,8 @@ The original claim, leave and name card tools are still here unchanged (`js/`, `
 | Records | `corp/core/store.js` | `FC.db` is the only door to the data |
 | Who may do what, approvals | `corp/core/access.js` | `FC.can(module, level)`, `FC.sees()`, `FC.approvals` |
 | **Every calculation** | `corp/core/logic.js` (`FC.x`) | Screens never calculate on their own: add a function here |
+| Bank statements: reading (CSV, PDF), what each line is, doubtful payments | `corp/core/bank.js` (also `FC.x`) | `readStatement`, `readStatementPdf`, `bankMatch`, `bankSort`, `checking` |
+| Invoices from another program: reading their PDF | `corp/core/papers.js` (also `FC.x`) | `readInvoicePdf`, `invoiceIn`; saved by `FC.flow.addInvoices`, screen `corp/modules/upload.js` |
 | Payroll arithmetic | `corp/core/payroll.js` (`FC.pay`) | Tested against the official tables |
 | Reading everyday text | `corp/core/nlp.js` (`FC.nlp`) | `enquiry()`, `notes()`, `date()`, `period()`, `dealNote()`, `policy()` |
 | Ask Flow's answers | `corp/core/ask.js` (`FC.ask`) | Figures from `FC.x`, never written by an AI |
@@ -21,10 +23,10 @@ The original claim, leave and name card tools are still here unchanged (`js/`, `
 | Building blocks of every screen | `corp/core/ui.js` (`FC.ui`), `charts.js` (`FC.chart`), `docs.js` (`FC.docs`) | Use these; do not invent new buttons or tables |
 | Frame: menu, search, addresses | `corp/core/shell.js` | `FC.module()`, `FC.go()`, `FC.open()` |
 | Screens | `corp/modules/*.js` | One module may be split over two files |
-| Sample company | `corp/data/aircond.js` | Dates are counted from today |
+| Sample company | `corp/data/light.js` | At most ten of everything (test: `light.test.js`). Dates are counted from today. The months before are one total each: `settings.past`, read by `X.past`. The big company of the older tests is `corp/tests/aircond.js` |
 | Languages | `corp/words/ms.js`, `zh.js` | English text is the key |
 | Styles | `corp/css/corp.css`, small extras in `corp/css/m-*.css` | Colours come from `css/style.css` |
-| Tests | `corp/tests/*.test.js`, `tour.js` (opens every page in a hidden browser), `e2e.js` (follows real work from one department to the next: `node corp/tests/e2e.js [story] [--size mobile]`) | |
+| Tests | `corp/tests/*.test.js`, `tour.js` (opens every page in a hidden browser), `e2e.js` (follows real work from one department to the next: `node corp/tests/e2e.js [story] [--size mobile] [--company light]`) | |
 
 ## Writing a screen
 
@@ -63,6 +65,8 @@ The original claim, leave and name card tools are still here unchanged (`js/`, `
 - Plain words a shop manager understands. Sentence case. No jargon, no filler, no exclamation marks.
 - Every button works. No empty pages, no "coming soon". Anything that only pretends carries `ui.demo()`.
 - AI text is drafted, a person confirms. Say where a figure comes from.
+- No list shows more than ten lines at once (`ROWS` in `ui.js`); Home and the bell show the ten most urgent warnings (`FC.topAlerts`).
 - Works at 390 px wide and at 1440 px. Touch targets 36 px or more.
+- Modules and single tabs can be switched off (Admin > Modules, `edition.needs` = tabs that go together). Ask with `FC.has('finance/bank')`. Give a button `go: 'finance/cash'` instead of `onclick`, an action `tab: '…'` and a finder its tab: they disappear by themselves. After a change: `node corp/tests/switches.js`.
 - Roles: check `FC.can(...)` before showing money, pay or other people's records. Margin and cost are for `owner`, `finance` and `operations` (full) only.
 - Raise the `?v=` numbers in `index.html` when a file changes after release (see CONTRIBUTING.md).

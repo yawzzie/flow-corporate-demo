@@ -1,6 +1,6 @@
 /* Flow Corporate, HR: claims (snap, check, approve, pay back) and payroll (records, what changed, checks, approval, files, payslips).
    Reading a receipt: the original claim tool's own reader (window.__claimApp.scanOne), on this device. Payroll arithmetic: corp/core/payroll.js. What goes into a run: FC.x.payDraft.
-   The original tools (monthly claim form, Touch 'n Go statement, leave form) are still here as the pages Claim form and Leave form. */
+   The original tools (monthly claim form, Touch 'n Go statement, leave form) are still in js/, but no longer in the menu (21 Dec 2026): Claims and Leave do the work. Take hidden: true off the two pages at the end of this file to bring them back. */
 (function (root) {
   'use strict';
   const FC = root.FC, { h, icon, T, db, ui, rm, rm0, r2, sum, today, addDays } = FC, X = FC.x, F = FC.flow, A = FC.approvals, doc = root.document;
@@ -197,7 +197,7 @@
   /* ---------- the page ---------- */
   function claimsPage() {
     const mineList = db.where('claims', (c) => c.empId === my()).sort(FC.by((c) => c.date + c.no, -1)), others = seeAll() || team().size > 0, all = others ? db.all('claims').filter((c) => sees(c)).sort(FC.by((c) => c.date + c.no, -1)) : mineList, st = ui.state('claims', { tab: 'all' }), tab = others ? st.tab : 'mine', list = tab === 'mine' ? mineList : all;
-    const acts = [ui.btn('', { icon: 'dots', label: 'More', onclick: (e) => ui.menu(e.currentTarget, [{ name: 'Use the monthly claim form', sub: 'Excel and PDF, with the email ready', icon: 'doc', run: () => FC.go('hr/claimform') }, { name: 'Read a Touch \'n Go statement', sub: 'Tolls for work days, in one go', icon: 'car', run: () => FC.go('hr/claimform') }, list.length ? { name: 'Export for the accounting software', sub: 'One line for each receipt', icon: 'download', run: () => exportClaims(list.filter((c) => c.status !== 'Draft')) } : null]) }), ui.btn('Snap a receipt', { icon: 'camera', kind: 'primary', onclick: () => FC.newClaim() })];
+    const acts = [!list.length ? null : ui.btn('', { icon: 'dots', label: 'More', onclick: (e) => ui.menu(e.currentTarget, [{ name: 'Export for the accounting software', sub: 'One line for each receipt', icon: 'download', run: () => exportClaims(list.filter((c) => c.status !== 'Draft')) }]) }), ui.btn('Snap a receipt', { icon: 'camera', kind: 'primary', onclick: () => FC.newClaim() })];
     const total = (l) => rm0(sum(l, X.claimTotal)), of = (s) => list.filter((c) => c.status === s), n = (l) => FC.plural(l.length, T('claim'), T('claims')), year = today().slice(0, 4), w = of('Waiting'), ok = of('Approved'), next = ok.map((c) => X.claimPay(c)).sort()[0], paid = list.filter((c) => c.status === 'Paid' && (c.paidOn || c.date).slice(0, 4) === year);
     return ui.page({ title: 'Claims', actions: acts },
       others ? ui.segments([{ id: 'all', name: seeAll() ? 'Everyone' : 'My team', count: all.length }, { id: 'mine', name: 'Mine', count: mineList.length }], tab, (v) => { st.tab = v; FC.refresh(); }) : null,
@@ -306,7 +306,7 @@
     if (!runsPay()) return myPay(); if (/^\d{4}-\d{2}$/.test(arg || '')) return runPage(arg);
     const m = nextMonth(), r0 = db.get('payruns', 'run-' + m), hasStaff = X.staff().some((e) => e.salary > 0), r = r0 ? live(r0) : null, d = r || (hasStaff ? X.payDraft(m, {}) : null), paid = db.where('payruns', (x) => x.status === 'Paid').sort(FC.by((x) => x.month, -1)), last = paid[0], hid = hideState().all, pd = X.payDay(m + '-01'), f = (n) => (hid ? 'RM ••••' : rm0(n));
     const head = { title: 'Payroll', actions: [ui.btn('', { icon: hid ? 'eye' : 'lock', label: hid ? 'Show the figures' : 'Hide the figures', onclick: () => { hideState().all = !hid; FC.refresh(); } }), paid.some((x) => x.rows.some((y) => y.id === my())) ? ui.btn('My payslips', { onclick: () => slip(paid.find((x) => x.rows.some((y) => y.id === my())).id, my()) }) : null] };
-    if (!hasStaff) return ui.page(head, ui.card(null, {}, ui.empty({ icon: 'coins', title: 'Add your people first', text: 'Payroll needs each person\'s pay, date of birth and bank account. Flow does the rest.', action: ui.btn('Add people', { kind: 'primary', icon: 'people', onclick: () => FC.go('hr/people') }) })));
+    if (!hasStaff) return ui.page(head, ui.card(null, {}, ui.empty({ icon: 'coins', title: 'Add your people first', text: 'Payroll needs each person\'s pay, date of birth and bank account. Flow does the rest.', action: ui.btn('Add people', { kind: 'primary', icon: 'people', go: 'hr/people' }) })));
     const k = r && r.status !== 'Draft' ? [] : FC.pay.checks(d.rows, m), red = k.filter((x) => x.tone === 'bad').length, amber = k.length - red, ch = last ? FC.pay.changes(d.rows, last.rows, m) : [], start = () => { if (!r0) F.startPayrun(m, {}); FC.go('hr/payroll/' + m); };
     const s = last ? X.statutory(last) : null, hist = paid.slice(0, 6).reverse(), nt = relevant(FC.monthOf(today())) ? newTables() : null, label = !r ? 'Run payroll' : r.status === 'Draft' ? 'Continue' : r.status === 'Approved' ? 'Pay salaries' : 'Open';
     return ui.page(head,
@@ -461,14 +461,14 @@
   /* ================= pages, menu, search ================= */
   const claimBadge = () => A.waiting().filter((a) => a.kind === 'claim').length;
   FC.module({ id: 'hr', name: 'HR', icon: 'people', pages: [
-    { o: 4, id: 'claims', name: 'Claims', icon: 'receipt', need: 'own', render: claimsPage, badge: claimBadge, also: 'expense receipt tuntutan resit 报销 收据' },
+    { o: 4, id: 'claims', name: 'Claims', icon: 'receipt', need: 'own', render: claimsPage, badge: claimBadge, also: 'expense receipt claim form borang tuntutan resit 报销 收据' },
     { o: 5, id: 'payroll', name: 'Payroll', icon: 'coins', need: 'own', render: payroll, also: 'salary payslip gaji slip gaji EPF SOCSO PCB 薪资 工资单' },
-    { o: 8, id: 'claimform', name: 'Claim form', icon: 'doc', tool: 'claim', backTo: 'hr/claims', backName: 'Claims', also: 'touch n go tng toll statement excel borang tuntutan' },
-    { o: 9, id: 'leaveform', name: 'Leave form', icon: 'doc', tool: 'leave', backTo: 'hr/leave', backName: 'Leave', also: 'borang cuti' }] });
-  FC.action({ name: 'Snap a receipt', icon: 'camera', module: 'hr', need: 'own', hint: 'The claim fills itself in', run: () => FC.newClaim() });
-  FC.action({ name: 'Run payroll', icon: 'coins', module: 'hr', need: 'full', hint: 'Checked against last month', run: () => { const m = nextMonth(); if (!db.get('payruns', 'run-' + m) && X.staff().some((e) => e.salary)) F.startPayrun(m, {}); FC.go('hr/payroll' + (X.staff().some((e) => e.salary) ? '/' + m : '')); } });
-  FC.finder((words, hit) => db.all('claims').filter((c) => sees(c) && hit(`${c.no} ${FC.emp(c.empId)} ${c.lines.map((l) => `${l.shop} ${l.receipt}`).join(' ')}`)).slice(-5).reverse().map((c) => ({ name: `${c.no}, ${FC.emp(c.empId)}`, sub: `${rm(X.claimTotal(c))} · ${T(c.status)}`, icon: 'receipt', kind: T('Claim'), run: () => FC.open('claims', c.id) })));
-  FC.finder((words, hit) => (runsPay() ? db.all('payruns').filter((r) => hit(`payroll salary gaji ${name(r.month)}`)) : db.where('payruns', (r) => r.status === 'Paid' && r.rows.some((x) => x.id === my()) && hit(`payslip salary gaji ${name(r.month)}`))).slice(-4).reverse().map((r) => ({ name: runsPay() ? T('{m} payroll', { m: name(r.month) }) : T('Payslip, {m}', { m: name(r.month) }), sub: T(r.status), icon: 'coins', kind: runsPay() ? T('Payroll') : T('Payslip'), run: () => FC.open('payruns', r.id) })));
+    { o: 8, id: 'claimform', name: 'Claim form', icon: 'doc', tool: 'claim', hidden: true, backTo: 'hr/claims', backName: 'Claims' },
+    { o: 9, id: 'leaveform', name: 'Leave form', icon: 'doc', tool: 'leave', hidden: true, backTo: 'hr/leave', backName: 'Leave' }] });
+  FC.action({ name: 'Snap a receipt', icon: 'camera', module: 'hr', tab: 'hr/claims', need: 'own', hint: 'The claim fills itself in', run: () => FC.newClaim() });
+  FC.action({ name: 'Run payroll', icon: 'coins', module: 'hr', tab: 'hr/payroll', need: 'full', hint: 'Checked against last month', run: () => { const m = nextMonth(); if (!db.get('payruns', 'run-' + m) && X.staff().some((e) => e.salary)) F.startPayrun(m, {}); FC.go('hr/payroll' + (X.staff().some((e) => e.salary) ? '/' + m : '')); } });
+  FC.finder('hr/claims', (words, hit) => db.all('claims').filter((c) => sees(c) && hit(`${c.no} ${FC.emp(c.empId)} ${c.lines.map((l) => `${l.shop} ${l.receipt}`).join(' ')}`)).slice(-5).reverse().map((c) => ({ name: `${c.no}, ${FC.emp(c.empId)}`, sub: `${rm(X.claimTotal(c))} · ${T(c.status)}`, icon: 'receipt', kind: T('Claim'), run: () => FC.open('claims', c.id) })));
+  FC.finder('hr/payroll', (words, hit) => (runsPay() ? db.all('payruns').filter((r) => hit(`payroll salary gaji ${name(r.month)}`)) : db.where('payruns', (r) => r.status === 'Paid' && r.rows.some((x) => x.id === my()) && hit(`payslip salary gaji ${name(r.month)}`))).slice(-4).reverse().map((r) => ({ name: runsPay() ? T('{m} payroll', { m: name(r.month) }) : T('Payslip, {m}', { m: name(r.month) }), sub: T(r.status), icon: 'coins', kind: runsPay() ? T('Payroll') : T('Payslip'), run: () => FC.open('payruns', r.id) })));
 
   /* the payslip is explained in three languages whatever the app is set to: these words are kept here, and only fill what the word lists (corp/words) do not have */
   const W = [

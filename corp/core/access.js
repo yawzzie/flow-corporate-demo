@@ -19,8 +19,13 @@
   const me = () => (db.ready() ? db.get('employees', FC.pref('user')) || db.find('employees', (e) => e.role === 'owner') || db.all('employees')[0] || null : null);
   const level = (mod, who) => { const u = who || me(), r = u && roles()[u.role]; return (r && r.can[mod]) || 'none'; };
   const can = (mod, need, who) => LEVELS.indexOf(level(mod, who)) >= LEVELS.indexOf(need || 'own');
-  const has = (mod) => { const m = (db.ready() && db.settings().modules) || {}; return FC.edition.modules.includes(mod) && (FC.edition.locked.includes(mod) || m[mod] !== false); };      // switched on for this company
-  const sees = (mod, need) => has(mod) && can(mod, need);
+  const tabLocked = (key) => { const l = FC.edition.lockedTabs || []; return l.includes(key) || l.includes(key.split('/')[0]); }, tabOn = (key) => tabLocked(key) || ((db.ready() && db.settings().tabs) || {})[key] !== false;
+  // switched on for this company: a module ('finance') or one of its tabs ('finance/bank', which also needs its module). Anything after the tab ('finance/invoices/late') does not matter
+  const has = (key) => { const [mod, tab] = String(key).split('/'), m = (db.ready() && db.settings().modules) || {}; return FC.edition.modules.includes(mod) && (FC.edition.locked.includes(mod) || m[mod] !== false) && (!tab || tabOn(mod + '/' + tab)); };
+  const sees = (key, need) => has(key) && can(String(key).split('/')[0], need);
+  /* where each kind of record lives: with that tab off it is kept, but not shown, found or opened. Customers, people, suppliers, products and tasks are shared by many tabs, so they always open */
+  const TAB = { leads: 'marketing/leads', campaigns: 'marketing/campaigns', posts: 'marketing/calendar', deals: 'sales/pipeline', quotes: 'sales/quotes', projects: 'operations/projects', orders: 'operations/orders', requests: 'operations/buy', assets: 'operations/assets', invoices: 'finance/invoices', bills: 'finance/bills', expenses: 'finance/expenses',
+    leaves: 'hr/leave', claims: 'hr/claims', payruns: 'hr/payroll', candidates: 'hr/hiring', onboarding: 'hr/joining', announcements: 'company/news', documents: 'company/docs', meetings: 'company/meetings', tickets: 'company/support' };
   const seesCost = (who) => { const u = who || me(); return !!u && (u.role === 'owner' || can('finance', 'view', u) || can('operations', 'full', u)); };      // what things cost us and what a job earns: directors, finance, full operations
 
   /* ---------- approvals: one inbox for every kind ----------
@@ -67,7 +72,7 @@
   const current = (a) => a.steps[a.step];
   // the turn of this person: named in the step, or standing in for somebody on leave today. Never their own request while somebody else could decide it
   const mine = (a, who) => { const u = who || me(), c = current(a); if (a.status !== 'Waiting' || !u || !c || (a.by === u.id && other(u.id))) return false; return c.id === u.id || (a.by !== u.id && (db.settings().standIns || {})[c.id] === u.id && !!onLeave(c.id, FC.today())); };
-  const FROM = { claim: 'hr', leave: 'hr', payroll: 'hr', discount: 'sales', purchase: 'operations', payment: 'finance', bank: 'finance', post: 'marketing' };      // a request of a module that is switched off rests until it is on again
+  const FROM = { claim: TAB.claims, leave: TAB.leaves, payroll: TAB.payruns, discount: TAB.quotes, purchase: TAB.orders, payment: TAB.bills, bank: TAB.bills, post: TAB.posts };      // a request of a module or tab that is switched off rests until it is on again
   const waiting = (who) => db.where('approvals', (a) => mine(a, who) && (!FROM[a.kind] || has(FROM[a.kind])));
   const visible = (a, who) => { const u = who || me(); return u && (u.role === 'owner' || a.by === u.id || a.steps.some((s) => s.id === u.id) || mine(a, u)); };
   function decide(id, ok, note) {
@@ -88,7 +93,7 @@
   const name = (id) => { const e = db.get('employees', id); return e ? e.name : ''; };
   const first = (id) => { const e = db.get('employees', id); return e ? e.short || e.name.split(' ')[0] : ''; };
 
-  Object.assign(FC, { LEVELS, ROLES, roles, me, level, can, has, sees, seesCost, emp: name, empFirst: first, onLeave });
+  Object.assign(FC, { LEVELS, ROLES, roles, me, level, can, has, tabOn, tabLocked, TAB, sees, seesCost, emp: name, empFirst: first, onLeave });
   FC.approvals = { RULES, rules, route, request, decide, cancel, waiting, mine, visible, current, forRef, onDecision, approverFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = FC.approvals;
 })(typeof window !== 'undefined' ? window : globalThis);

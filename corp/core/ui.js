@@ -6,12 +6,14 @@
   const narrow = () => root.matchMedia('(max-width: 760px)').matches;
 
   /* ---------- small pieces ---------- */
+  /* go: 'finance/cash' instead of onclick: opens that page, and there is no button while it is switched off (also linkBtn, menus and the figures) */
+  const shut = (to) => !!to && !FC.has(to);
   function btn(label, o) {
-    const p = o || {};
-    return h('button', { type: p.type || 'button', class: `fb ${p.kind || 'soft'}${p.small ? ' sm' : ''}${label ? '' : ' only'}${p.class ? ' ' + p.class : ''}`, onclick: p.onclick, disabled: p.disabled, title: p.title || (label ? null : p.label), 'aria-label': label ? null : p.label },
+    const p = o || {}; if (shut(p.go)) return null;
+    return h('button', { type: p.type || 'button', class: `fb ${p.kind || 'soft'}${p.small ? ' sm' : ''}${label ? '' : ' only'}${p.class ? ' ' + p.class : ''}`, onclick: p.go ? () => FC.go(p.go) : p.onclick, disabled: p.disabled, title: p.title || (label ? null : p.label), 'aria-label': label ? null : p.label },
       p.icon ? icon(p.icon) : null, label ? h('span', {}, label) : null, p.count ? h('b', { class: 'cnt' }, String(p.count)) : null);
   }
-  const linkBtn = (label, onclick, ic) => h('button', { type: 'button', class: 'flink', onclick }, label, ic ? icon(ic) : null);
+  const linkBtn = (label, to, ic) => (typeof to === 'string' && shut(to) ? null : h('button', { type: 'button', class: 'flink', onclick: typeof to === 'string' ? () => FC.go(to) : to }, label, ic ? icon(ic) : null));
 
   /* one look per state, everywhere: green = finished well, blue = moving, amber = waiting for someone, red = needs attention, grey = not started */
   const TONE = { ok: ['Approved', 'Paid', 'Accepted', 'Won', 'Done', 'Active', 'Received', 'Matched', 'Posted', 'Resolved', 'Present', 'Completed', 'Hired', 'Valid', 'On track', 'In stock', 'Confirmed', 'Ready', 'Validated', 'Available', 'Signed', 'Closed', 'Billed'],
@@ -57,7 +59,7 @@
 
   /* figures in a row. { label, value, sub, tone, delta: { text, good, down }, spark: [..], go, onclick, icon } */
   function kpis(list) {
-    const l = list.filter(Boolean);
+    const l = list.filter(Boolean).map((k) => (shut(k.go) ? Object.assign({}, k, { go: '' }) : k));
     return h('div', { class: 'kpis', style: { '--n': l.length } }, l.map((k) => h(k.go || k.onclick ? 'button' : 'div', { class: 'kpi' + (k.tone ? ' ' + k.tone : ''), type: k.go || k.onclick ? 'button' : null, onclick: k.onclick || (k.go ? () => FC.go(k.go) : null) },
       h('span', { class: 'kl' }, k.icon ? icon(k.icon) : null, h('span', {}, word(k.label))), h('span', { class: 'kv2' }, k.value),
       h('span', { class: 'ks' }, k.delta ? h('em', { class: k.delta.good ? 'up' : k.delta.good === false ? 'dn' : '' }, icon(k.delta.down ? 'downright' : 'upright'), k.delta.text) : null, k.sub ? h('span', {}, k.sub) : null),
@@ -76,8 +78,9 @@
   /* ---------- table: sorts, searches, filters; turns into cards on a phone ----------
      cols: { label, key | get (value for sorting and search), cell (what is drawn), right, width, main (title on a phone), meta (second line on a phone), amount (right side on a phone), badge, hide: 'm' (tablet) } */
   const wide = (t) => (t ? FC.clamp(Array.from(T(t)).reduce((n, c) => n + (c > '\u2e80' ? 14 : 7.2), 6), 60, 232) + 'px' : null);      // the search box is as wide as the words in it
+  const ROWS = 10;                                      // no list shows more than ten lines at once (owner, 21 December 2026); Show more opens the next ten
   function table(o) {
-    const st = state('tbl:' + o.id, { q: '', f: o.filter || 'all', sort: o.sort == null ? -1 : o.sort, dir: o.dir || 1, n: o.pageSize || 25 });
+    const top10 = Math.min(ROWS, o.pageSize || ROWS), st = state('tbl:' + o.id, { q: '', f: o.filter || 'all', sort: o.sort == null ? -1 : o.sort, dir: o.dir || 1, n: top10 });
     const box = h('div', { class: 'ftable' }), body = h('div', { class: 'tbody' });
     const val = (c, r) => (c.get ? c.get(r) : r[c.key]);
     const cell = (c, r) => { const v = c.cell ? c.cell(r) : val(c, r); return v == null || v === '' ? h('span', { class: 'dim' }, '—') : typeof v === 'string' || typeof v === 'number' ? raw(v) : v; };
@@ -110,14 +113,14 @@
         body.append(h('div', { class: 'tscroll' }, h('table', {}, h('thead', {}, head), h('tbody', {}, part.map((r) => h('tr', tap(r, ''), o.cols.map((c) => h('td', { class: cls(c) }, cell(c, r)))))),
           o.foot ? h('tfoot', {}, h('tr', {}, o.foot(list).map((x, i) => h('td', { class: o.cols[i] ? cls(o.cols[i]) : '' }, x)))) : null)));
       }
-      if (list.length > st.n) body.append(h('div', { class: 'tmore' }, btn(T('Show more ({n} left)', { n: list.length - st.n }), { small: true, onclick: () => { st.n += 25; paint(); } })));
+      if (list.length > st.n) body.append(h('div', { class: 'tmore' }, btn(T('Show more ({n} left)', { n: list.length - st.n }), { small: true, onclick: () => { st.n += ROWS; paint(); } })));
     }
     const top = h('div', { class: 'ttop' });
     function bars() {
       top.textContent = '';
-      if (o.filters) top.append(segments([{ id: 'all', name: o.allName || 'All', count: o.rows.length }].concat(o.filters.map((f) => ({ id: f.id, name: f.name, count: o.rows.filter(f.test).length }))), st.f, (v) => { st.f = v; st.n = o.pageSize || 25; bars(); paint(); }, 'Filter'));
+      if (o.filters) top.append(segments([{ id: 'all', name: o.allName || 'All', count: o.rows.length }].concat(o.filters.map((f) => ({ id: f.id, name: f.name, count: o.rows.filter(f.test).length }))), st.f, (v) => { st.f = v; st.n = top10; bars(); paint(); }, 'Filter'));
       const right = h('div', { class: 'tright' });
-      if (o.search !== false && o.rows.length > 5) right.append(h('label', { class: 'tsearch' }, icon('search'), h('input', { type: 'search', value: st.q, style: { minWidth: wide(o.searchText) }, placeholder: o.searchText || 'Search', 'aria-label': 'Search this list', oninput: (e) => { st.q = e.target.value; st.n = o.pageSize || 25; paint(); } })));
+      if (o.search !== false && o.rows.length > 5) right.append(h('label', { class: 'tsearch' }, icon('search'), h('input', { type: 'search', value: st.q, style: { minWidth: wide(o.searchText) }, placeholder: o.searchText || 'Search', 'aria-label': 'Search this list', oninput: (e) => { st.q = e.target.value; st.n = top10; paint(); } })));
       if (o.tools) right.append(...[].concat(o.tools).filter(Boolean));
       if (right.childNodes.length) top.append(right);
     }
@@ -185,7 +188,7 @@
   /* ---------- little menu under a button ---------- */
   function menu(anchor, items, o) {                     // o.two: a long list, in two columns without the small lines
     doc.querySelectorAll('.fmenu').forEach((m) => m.remove());
-    const m = h('div', { class: 'fmenu' + (o && o.two ? ' two' : ''), role: 'menu' }, items.filter(Boolean).map((i) => (i === '-' ? h('div', { class: 'msep' }) : i.head ? h('div', { class: 'mhead' }, i.head) : h('button', { type: 'button', role: 'menuitem', class: i.danger ? 'danger' : i.on ? 'on' : '', onclick: () => { gone(); i.run(); } }, i.icon ? icon(i.icon) : i.node || null, h('span', {}, i.raw ? raw(i.raw) : i.name, i.sub ? h('small', {}, i.sub) : null), i.on ? icon('check', 'tick') : null))));
+    const m = h('div', { class: 'fmenu' + (o && o.two ? ' two' : ''), role: 'menu' }, items.filter((i) => i && !shut(i.go)).map((i) => (i === '-' ? h('div', { class: 'msep' }) : i.head ? h('div', { class: 'mhead' }, i.head) : h('button', { type: 'button', role: 'menuitem', class: i.danger ? 'danger' : i.on ? 'on' : '', onclick: () => { gone(); if (i.go) FC.go(i.go); else i.run(); } }, i.icon ? icon(i.icon) : i.node || null, h('span', {}, i.raw ? raw(i.raw) : i.name, i.sub ? h('small', {}, i.sub) : null), i.on ? icon('check', 'tick') : null))));
     const host = anchor.closest('dialog') || doc.body; host.append(m);
     const a = anchor.getBoundingClientRect(), w = m.offsetWidth, ht = m.offsetHeight;
     m.style.left = FC.clamp(a.left + w > root.innerWidth - 8 ? a.right - w : a.left, 8, root.innerWidth - w - 8) + 'px';
