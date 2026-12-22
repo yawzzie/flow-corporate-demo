@@ -1,7 +1,7 @@
 /* Flow: the Name cards tab. Colours, cards, fields and buttons come from style.css; only what that file does not have is here (all prefixed cd-). */
 #viewCards .card h2 { overflow-wrap: anywhere; }
 .cd-sub { margin: -18px 0 20px; }
-.cd-h3 { margin: 26px 0 12px; font-size: 14.5px; font-weight: 650; }
+.cd-h3 { margin: 26px 0 12px; font-size: 14.5px; font-weight: 500; }
 .cd-back { justify-self: start; margin-bottom: -8px; }
 
 .cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }

@@ -32,10 +32,10 @@
   function render() {
     const key = P.apiKey(), s = P.state(), t = P.tested(), m = P.mode(), on = !!key || P.teamOn();       // on = connected with a key of its own or through the company
     const stat = busy ? '<span class="aistat wait">Testing…</span>' : `<span class="aistat ${s}">${LABEL[s]}</span>`;
-    const sub = !key ? (P.teamOn() ? '<small>The company has already connected Claude for you. There is nothing to set up.</small>' : '') : busy ? '' : t && t.ok ? `<small>Tested ${esc(when(t.at))} · answered in ${(t.ms / 1000).toFixed(1)} s</small>`
+    const sub = !key ? (P.teamOn() ? '<small>The company has already connected Claude for you. There is nothing to set up.</small>' : '') : busy ? '' : t && t.ok ? `<small>Tested ${esc(when(t.at))}, answered in ${(t.ms / 1000).toFixed(1)} s</small>`
       : t && !t.ok ? `<small class="bad">${esc(t.msg || '')}</small>` : '<small>Press Test connection to check the key.</small>';
     const keyRow = key
-      ? `<div class="aikeyrow"><span class="aikey">Key saved · ends ${esc(key.slice(-4))}</span><span class="aiact"><button class="ghost" type="button" data-a="test" ${busy ? 'disabled' : ''}>Test connection</button><a class="aia" data-a="remove">Remove</a></span></div>
+      ? `<div class="aikeyrow"><span class="aikey">Key saved, ends ${esc(key.slice(-4))}</span><span class="aiact"><button class="ghost" type="button" data-a="test" ${busy ? 'disabled' : ''}>Test connection</button><a class="aia" data-a="remove">Remove</a></span></div>
          <label class="aimodel"><span class="lbl">Model</span><select id="aiModel" aria-label="Claude model">${Object.keys(P.MODELS).map((k) => `<option value="${k}" ${k === P.model() ? 'selected' : ''}>${esc(P.MODELS[k].label)}</option>`).join('')}</select></label>`
       : `<div class="airow"><input type="password" id="aiKey" placeholder="Paste your Anthropic key (sk-ant-…)" autocomplete="off" spellcheck="false"><button class="primary" type="button" data-a="save" ${busy ? 'disabled' : ''}>Save and test</button></div>`;
     const steps = help ? `<ol class="aisteps"><li>Open <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a> and sign in.</li><li>Press <b>Create key</b>, name it, and copy it. It starts with <b>sk-ant-</b> and is shown only once.</li><li>Paste it above and press <b>Save and test</b>.</li></ol>` : '';

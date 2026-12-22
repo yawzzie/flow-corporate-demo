@@ -7220,7 +7220,7 @@
     "{a}: invoices unpaid over 12 months": "{a}: invois tidak dibayar lebih 12 bulan",
     "{n} services billed with no tax": "{n} perkhidmatan dibilkan tanpa cukai",
     "Send the return, even at RM 0": "Hantar penyata, walaupun RM 0",
-    "Due {d} · form SST-02": "Perlu dibayar {d} · borang SST-02",
+    "Due {d}, form SST-02": "Perlu dibayar {d}, borang SST-02",
     "It is counted when the customer pays, not when you send the invoice.": "Ia dikira apabila pelanggan membayar, bukan apabila anda menghantar invois.",
     "Taxable services, 12 months": "Perkhidmatan bercukai, 12 bulan",
     "Registration from {b}": "Pendaftaran mulai {b}",

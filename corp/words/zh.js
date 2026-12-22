@@ -7221,7 +7221,7 @@
     "{a}: invoices unpaid over 12 months": "{a}：超过 12 个月未付的发票",
     "{n} services billed with no tax": "{n} 项服务开单时没有税",
     "Send the return, even at RM 0": "即使是 RM 0 也要申报",
-    "Due {d} · form SST-02": "{d} 到期 · SST-02 表格",
+    "Due {d}, form SST-02": "{d} 到期, SST-02 表格",
     "It is counted when the customer pays, not when you send the invoice.": "在客户付款时计算，而不是在你发出发票时。",
     "Taxable services, 12 months": "应税服务，12 个月",
     "Registration from {b}": "{b} 起需注册",

@@ -154,7 +154,7 @@ Use an empty string for anything that is not on the card or cannot be read. Neve
   }
 
   const apptRow = (c) => `<button type="button" class="cd-row" data-go="contact" data-id="${esc(c.id)}"><span class="cd-when">${esc(dayLabel(c.when))}<b>${esc(fmtTime(c.when))}</b></span>
-    <span class="cd-who"><b>${esc(c.name || 'No name')}</b><span>${esc([c.company, c.place].filter(Boolean).join(' · '))}</span>${c.sentAt ? '' : '<span class="status warn">Not sent</span>'}</span></button>`;
+    <span class="cd-who"><b>${esc(c.name || 'No name')}</b><span>${esc([c.company, c.place].filter(Boolean).join(', '))}</span>${c.sentAt ? '' : '<span class="status warn">Not sent</span>'}</span></button>`;
   const contactRow = (c) => `<button type="button" class="cd-row" data-go="contact" data-id="${esc(c.id)}"><span class="cd-initials" aria-hidden="true">${esc(initials(c.name))}</span>
     <span class="cd-who"><b>${esc(c.name || 'No name')}</b><span>${esc(c.company || c.phone || c.email)}</span></span>${c.done ? '<span class="status ok">Met</span>' : c.when ? `<span class="status">${esc(dayLabel(c.when))}</span>` : ''}</button>`;
 
@@ -254,7 +254,7 @@ Use an empty string for anything that is not on the card or cannot be read. Neve
       const iso = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString();
       const days = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.getTime(); });
       const times = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00'];
-      view.innerHTML = page('Pick date and time', [c.name, c.company].filter(Boolean).join(' · '),
+      view.innerHTML = page('Pick date and time', [c.name, c.company].filter(Boolean).join(', '),
         `<form class="cd-form">
           <div class="cd-chips cd-wide" id="cdDays">${days.map((ms, n) => `<button type="button" class="ghost" data-v="${iso(ms).slice(0, 10)}">${n === 0 ? 'Today' : n === 1 ? 'Tmrw' : esc(new Date(ms).toLocaleDateString('en-GB', { weekday: 'short' }))}<small>${esc(new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}</small></button>`).join('')}</div>
           ${field('Date', 'date', c.when ? iso(c.when).slice(0, 10) : '', `required min="${iso(Date.now()).slice(0, 10)}"`, 'date')}
@@ -290,7 +290,7 @@ Use an empty string for anything that is not on the card or cannot be read. Neve
       const c = contact(S.id);
       if (!c) return go('home');
       const subject = c.when ? `Our appointment on ${fmtDate(c.when)} - ${me().company}` : `Nice meeting you - ${me().company}`;
-      view.innerHTML = page(c.when ? 'Appointment saved' : 'Send introduction', c.when ? `${c.name} · ${fmtDate(c.when)}, ${fmtTime(c.when)}` : c.name,
+      view.innerHTML = page(c.when ? 'Appointment saved' : 'Send introduction', c.when ? `${c.name}, ${fmtDate(c.when)}, ${fmtTime(c.when)}` : c.name,
         `<label class="f">Message (you can edit it before sending)<textarea id="cdText" rows="10">${esc(buildMessage(me(), c))}</textarea></label>
         <div class="cd-actions">
           ${c.phone ? '<a class="cd-btn primary" id="cdWa" target="_blank" rel="noopener">Send by WhatsApp</a>' : ''}
@@ -313,10 +313,10 @@ Use an empty string for anything that is not on the card or cannot be read. Neve
       const c = contact(S.id);
       if (!c) return go('home');
       const id = esc(c.id);
-      view.innerHTML = page(c.name || 'No name', [c.jobTitle, c.company].filter(Boolean).join(' · '),
+      view.innerHTML = page(c.name || 'No name', [c.jobTitle, c.company].filter(Boolean).join(', '),
         `<p class="cd-lines">${c.phone ? `<a href="tel:${esc(c.phone.replace(/[^\d+]/g, '').replace(/^\+0/, '0'))}">${esc(c.phone)}</a>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</p>
         ${c.notes ? `<p class="cd-notes">${esc(c.notes)}</p>` : ''}
-        ${c.when ? `<p><b>${esc(fmtDate(c.when))}, ${esc(fmtTime(c.when))}</b>${c.place ? ` · ${esc(c.place)}` : ''}<br><span class="status ${c.done || c.sentAt ? 'ok' : 'warn'}">${c.done ? 'Met' : c.sentAt ? 'Message sent' : 'Message not sent'}</span></p>` : '<p class="muted">No appointment yet.</p>'}
+        ${c.when ? `<p><b>${esc(fmtDate(c.when))}, ${esc(fmtTime(c.when))}</b>${c.place ? `, ${esc(c.place)}` : ''}<br><span class="status ${c.done || c.sentAt ? 'ok' : 'warn'}">${c.done ? 'Met' : c.sentAt ? 'Message sent' : 'Message not sent'}</span></p>` : '<p class="muted">No appointment yet.</p>'}
         <div class="cd-actions">
           <button class="primary" type="button" data-go="book" data-id="${id}">${c.when ? 'Change date and time' : 'Make appointment'}</button>
           <button class="ghost" type="button" data-go="send" data-id="${id}">Message and calendar</button>
@@ -433,7 +433,7 @@ Use an empty string for anything that is not on the card or cannot be read. Neve
     for (const c of upcoming()) {
       const key = `${c.id}@${c.when}`, left = c.when - Date.now();
       if (left > HOUR || left < 0 || seen.includes(key)) continue;
-      reg.showNotification(`Meeting ${until(c.when)}: ${c.name || 'Contact'}`, { body: [fmtTime(c.when), c.company, c.place].filter(Boolean).join(' · '), icon: 'icons/icon-192.png', tag: 'cards-' + key });
+      reg.showNotification(`Meeting ${until(c.when)}: ${c.name || 'Contact'}`, { body: [fmtTime(c.when), c.company, c.place].filter(Boolean).join(', '), icon: 'icons/icon-192.png', tag: 'cards-' + key });
       seen.push(key);
     }
     root.localStorage.setItem('cards-notified', JSON.stringify(seen.slice(-200)));

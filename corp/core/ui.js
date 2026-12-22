@@ -306,7 +306,7 @@
 
   /* what happened, newest first */
   const timeline = (items) => h('ol', { class: 'tline' }, items.map((i) => h('li', { class: i.tone || '' }, h('span', { class: 'td' }, icon(i.icon || 'clock')), h('div', {}, h('b', {}, i.title), i.text ? h('p', { raw: i.text }) : null, i.when ? h('small', {}, i.when) : null), i.action || null)));
-  const historyOf = (ref) => { const l = db.history(ref).slice(0, 12); return l.length ? timeline(l.map((x) => ({ icon: x.ai ? 'spark' : x.kind === 'approval' ? 'check' : 'clock', title: T(x.text, x.vars), when: `${FC.emp(x.by) || 'Flow'} · ${FC.ago(x.at)}` }))) : null; };
+  const historyOf = (ref) => { const l = db.history(ref).slice(0, 12); return l.length ? timeline(l.map((x) => ({ icon: x.ai ? 'spark' : x.kind === 'approval' ? 'check' : 'clock', title: T(x.text, x.vars), when: `${FC.emp(x.by) || 'Flow'}, ${FC.ago(x.at)}` }))) : null; };
 
   /* files made on this device */
   function download(name, data, type) { const b = data instanceof Blob ? data : new Blob([data], { type: type || 'text/plain' }); const a = h('a', { href: URL.createObjectURL(b), download: name }); doc.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }

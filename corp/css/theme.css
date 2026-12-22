@@ -54,14 +54,14 @@ body.fc .top::before { display: none; }
 .viewas { height: 36px; border-radius: 8px; border-color: var(--line); } .viewas:hover { background: #fff; border-color: var(--line-2); }
 
 /* ---------- page ---------- */
-.phead h1 { font-size: 22px; font-weight: 680; letter-spacing: -.02em; }
+.phead h1 { font-size: 22px; font-weight: 500; letter-spacing: -.02em; }
 .phead p { font-size: 13.8px; color: var(--muted); }
 
 /* panels: flat, one thin line, small corners, the title small and firm */
 .fcard, .kpi, .ftable { border: 1px solid var(--line); border-radius: 10px; box-shadow: none; background: var(--panel); }
 .fcard { padding: 18px 20px; gap: 12px; }
 .fcard.flush > header { padding: 16px 20px 0; }
-.fcard h3 { font-size: 14px; font-weight: 650; letter-spacing: -.005em; } .fcard h3 .ic { width: 16px; height: 16px; color: var(--faint); }
+.fcard h3 { font-size: 14px; font-weight: 500; letter-spacing: -.005em; } .fcard h3 .ic { width: 16px; height: 16px; color: var(--faint); }
 .fcard > header p { font-size: 12.8px; }
 .fcard .ftable { margin: 0 -20px -18px; }
 button.kpi:hover { border-color: var(--line-2); background: #fcfcfd; }
@@ -72,7 +72,7 @@ button.kpi:hover { border-color: var(--line-2); background: #fcfcfd; }
 /* the morning card: a plain white panel, no glow */
 .hero { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; padding: 24px 26px; }
 .hero::before { display: none; }
-.hero h1 { font-size: 24px; font-weight: 680; letter-spacing: -.022em; }
+.hero h1 { font-size: 24px; font-weight: 500; letter-spacing: -.022em; }
 .hero .sub { color: var(--muted); font-size: 14.5px; }
 .bitem { background: var(--canvas); border: 1px solid var(--line); border-radius: 9px; }
 

@@ -241,7 +241,7 @@ dialog.fpanel.center.wide.quo-cus { width: min(1000px, calc(100vw - 32px)); heig
 
 /* the other side: what the salesperson sees, then what Flow did */
 .quo-feed { display: flex; flex-direction: column; gap: 18px; padding: 18px 0 4px; min-height: 0; overflow: auto; }
-.quo-feed h3 { margin: 0; font-size: 20px; font-weight: 730; letter-spacing: -.022em; }
+.quo-feed h3 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.022em; }
 .quo-live { flex: 0 1 auto; } .quo-live .fresh { animation: quoIn .3s ease-out; } .quo-live .wait .td { background: #fff4e0; color: #b45f06; }
 .quo-feed > .rowx { margin-top: auto; }
 .quo-did { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -255,7 +255,7 @@ dialog.fpanel.center.wide.quo-cus { width: min(1000px, calc(100vw - 32px)); heig
 dialog.fpanel.center.quo-didp { width: min(600px, calc(100vw - 32px)); }
 
 /* list and price list */
-.quo-do { display: grid; gap: 12px; } .quo-do h3 { margin: 0; font-size: 15.5px; font-weight: 690; letter-spacing: -.012em; }
+.quo-do { display: grid; gap: 12px; } .quo-do h3 { margin: 0; font-size: 15.5px; font-weight: 500; letter-spacing: -.012em; }
 .quo-do .bitem { background: #fff; border-color: #e3e9f4; box-shadow: var(--card); }
 .quo-cl { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .quo-eye { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .quo-eye .ic { width: 15px; height: 15px; color: var(--blue); } .quo-eye small { display: inline !important; color: var(--muted); }

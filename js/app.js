@@ -387,7 +387,7 @@
       lcat.textContent = String(o.category || '').trim() || 'New line';
       const name = String(o.name || '').trim(), date = niceDate(o.date);
       lsub.textContent = '';
-      lsub.append(name ? name : h('span', { class: 'miss', text: 'no name yet' }), ' · ', date ? date : h('span', { class: 'miss', text: 'no date yet' }));
+      lsub.append(name ? name : h('span', { class: 'miss', text: 'no name yet' }), ', ', date ? date : h('span', { class: 'miss', text: 'no date yet' }));
       lamt.textContent = num(o.amount) > 0 ? 'RM ' + money(num(o.amount)) : 'RM –';
       lamt.classList.toggle('guess', !!(o.auto && o.auto.amount));
       status.className = 'status ' + st.level;
@@ -420,7 +420,7 @@
     if (S.other.length > 1) {
       const sel = h('select', { onchange: (e) => { const t = S.other.find((x) => x.id === e.target.value); if (t) mergeInto(o, t); } },
         h('option', { value: '', text: 'Keep as its own line' }),
-        S.other.filter((x) => x !== o).map((x) => h('option', { value: x.id, text: `${x.category || 'Line'} · ${x.name || (x.files[0] && x.files[0].file.name) || 'typed line'}`.slice(0, 48) })));
+        S.other.filter((x) => x !== o).map((x) => h('option', { value: x.id, text: `${x.category || 'Line'}, ${x.name || (x.files[0] && x.files[0].file.name) || 'typed line'}`.slice(0, 48) })));
       fields.push(h('label', { class: 'f mg' }, h('span', { text: 'Same receipt as another line? Attach this file to it' }), sel));
     }
     // what Claude said, or what looked odd, lives in the details so the line itself stays tidy (the "Please check" status on top is enough)
@@ -461,7 +461,7 @@
     const adjusted = Object.keys(edits).length > 0;
     const tags = [
       h('span', { class: 'tag', text: `Counting ${counted} of ${rows.length} ${isToll ? 'toll trips' : 'parking charges'}` }),
-      adjusted ? h('span', { class: 'tag hint', text: `Changed by you · calculated RM ${money(l.calc)}` }) : null,
+      adjusted ? h('span', { class: 'tag hint', text: `Changed by you, calculated RM ${money(l.calc)}` }) : null,
       adjusted ? h('button', { class: 'link', type: 'button', text: 'Use calculated', onclick: () => { S.edits[l.kind] = {}; renderLines(); } }) : null,
       isToll ? h('button', { class: 'link', type: 'button', text: S.showTrips ? 'Hide trips' : 'See which trips', onclick: () => { S.showTrips = !S.showTrips; renderLines(); } }) : null,
     ];
@@ -501,7 +501,7 @@
     return h('div', { class: 'parking' },
       h('div', { class: 'pk-head' },
         h('b', { text: 'Parking' }), h('span', { class: 'pk-note', text: 'Not claimed unless you tick it (for example a client visit)' }),
-        ticked.length ? h('span', { class: 'tag', text: `${ticked.length} ticked · RM ${money(TNG.sum(tv.rows, 'PARKING'))}` }) : null,
+        ticked.length ? h('span', { class: 'tag', text: `${ticked.length} ticked, RM ${money(TNG.sum(tv.rows, 'PARKING'))}` }) : null,
         h('button', { class: 'icon sm pk-x', type: 'button', title: 'Remove the TNG statement (removes the toll and parking lines)', 'aria-label': 'Remove TNG statement', text: '×', onclick: removeTng })),
       h('div', { class: 'pk-list' }, rows$));
   }
@@ -833,7 +833,7 @@
     if (S.tng) parts.push('TNG statement');
     const n = S.other.reduce((a, o) => a + o.files.length, 0);
     if (n) parts.push(`${n} receipt file${n > 1 ? 's' : ''}`);
-    $('#stAll').textContent = parts.length ? '✓ ' + parts.join(' · ') + ' added' : '';
+    $('#stAll').textContent = parts.length ? '✓ ' + parts.join(', ') + ' added' : '';
     if (!parts.length) $('#fileNotes').textContent = '';          // "Added: 4 invoice / receipt PDFs" means nothing once they are all removed
   }
 
@@ -1491,7 +1491,7 @@
       const savedTo = await deliver({ dir, parts: [monthLabel(mp)], files: entries.map((e) => ({ name: e.path, data: e.data })), zipName, zipBlob: blob, zipToRoot: true, notes });
       S.packs.claim = {
         kind: 'claim', blob, name: zipName, entries, savedTo, stale: false,
-        title: `${zipName}  ·  ${sizeText(blob.size)}  ·  ${lines.length} line${lines.length > 1 ? 's' : ''}  ·  RM ${money(xlsx.total)}`,
+        title: `${zipName} ,  ${sizeText(blob.size)} ,  ${lines.length} line${lines.length > 1 ? 's' : ''} ,  RM ${money(xlsx.total)}`,
         attachments: [{ name: zipName, blob }],
       };
       renderPack('claim');
@@ -1595,7 +1595,7 @@
       const savedTo = await deliver({ dir, parts: ['Leave form'], files, zipName: base + '.zip', zipBlob, zipToRoot: false, notes });
       S.packs.leave = {
         kind: 'leave', blob: zipBlob, name: base + '.zip', savedTo, stale: false,
-        title: `${base}  ·  ${TYPE_LABEL[d.type]}  ·  ${rangeText(d.from, d.to)}`,
+        title: `${base} ,  ${TYPE_LABEL[d.type]} ,  ${rangeText(d.from, d.to)}`,
         entries: files.map((f) => ({ path: f.name, size: f.data.size })),
         attachments: files.map((f) => ({ name: f.name, blob: f.data })),
       };
@@ -1624,7 +1624,7 @@
     const box = $('#mcFiles');
     box.textContent = '';
     S.mc.forEach((m) => {
-      const label = [m.info.mcNo, m.info.from && (m.info.from === m.info.to ? ClaimPdf.dmy(m.info.from) : `${ClaimPdf.dmy(m.info.from)} to ${ClaimPdf.dmy(m.info.to)}`)].filter(Boolean).join(' · ');
+      const label = [m.info.mcNo, m.info.from && (m.info.from === m.info.to ? ClaimPdf.dmy(m.info.from) : `${ClaimPdf.dmy(m.info.from)} to ${ClaimPdf.dmy(m.info.to)}`)].filter(Boolean).join(', ');
       box.append(h('span', { class: 'mcitem' }, chip(m.file, m.url), label ? h('span', { class: 'tag', text: label }) : null,
         h('button', { class: 'icon', type: 'button', title: 'Remove', 'aria-label': 'Remove MC', text: '×', onclick: () => { URL.revokeObjectURL(m.url); S.mc = S.mc.filter((x) => x !== m); renderMc(); staleLeave(); } })));
     });
@@ -1972,7 +1972,7 @@
     const rd = r.reading || {}, used = S.other.some((o) => o.walletId === r.id), claimed = r.status === 'claimed';
     const pick = !claimed && !used;
     const box = pick ? h('input', { type: 'checkbox', checked: W.sel.has(r.id), 'aria-label': 'Pick this receipt', onchange: (e) => { if (e.target.checked) W.sel.add(r.id); else W.sel.delete(r.id); paintWallet(false); } }) : null;
-    const chip = claimed ? h('span', { class: 'chip done', text: 'Claimed · ' + monthWord(r.claimedIn) }) : used ? h('span', { class: 'chip', text: 'In this claim' })
+    const chip = claimed ? h('span', { class: 'chip done', text: 'Claimed, ' + monthWord(r.claimedIn) }) : used ? h('span', { class: 'chip', text: 'In this claim' })
       : rd.review && rd.review.length ? h('span', { class: 'chip warn', text: 'Check ' + plainList(rd.review.map((k) => FIELD_WORD[k] || k)) }) : null;
     return h('label', { class: 'wcard' + (claimed || used ? ' off' : '') + (W.sel.has(r.id) ? ' on' : '') },
       h('div', { class: 'wthumb' }, r.thumb ? h('img', { src: r.thumb, alt: '' }) : h('span', { class: 'wph', text: '🧾' }), box),

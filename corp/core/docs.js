@@ -26,7 +26,7 @@
   function paper(kind, r, o) {
     const d = describe(kind, r, o), c = co();
     return h('div', { class: 'paper', style: FC.brandStyle() },
-      h('div', { class: 'pt' }, h('div', { class: 'pco' }, c.logo ? h('img', { src: c.logo, alt: '' }) : h('span', { class: 'plogo', raw: ui.initials(c.name) }), h('div', {}, h('b', { raw: c.name }), h('p', { raw: [c.reg, c.addr, [c.phone, c.email].filter(Boolean).join('  ·  '), c.sst ? `SST: ${c.sst}` : ''].filter(Boolean).join('\n') }))),
+      h('div', { class: 'pt' }, h('div', { class: 'pco' }, c.logo ? h('img', { src: c.logo, alt: '' }) : h('span', { class: 'plogo', raw: ui.initials(c.name) }), h('div', {}, h('b', { raw: c.name }), h('p', { raw: [c.reg, c.addr, [c.phone, c.email].filter(Boolean).join(' ,  '), c.sst ? `SST: ${c.sst}` : ''].filter(Boolean).join('\n') }))),
         h('div', { class: 'pk' }, h('h2', { raw: d.title }), h('span', {}, h('b', { raw: d.no })), d.meta.map(([k, v]) => h('span', { raw: `${k}: ${v}` })))),
       h('div', { class: 'pto' }, h('div', {}, h('h5', { raw: kind === 'order' ? 'Supplier' : 'To' }), h('p', { raw: d.to.filter(Boolean).join('\n') })), d.ship ? h('div', {}, h('h5', { raw: d.ship[0] }), h('p', { raw: d.ship[1] })) : null),
       h('div', { class: 'tscroll' }, h('table', {}, h('thead', {}, h('tr', {}, d.head.map((x, i) => h('th', { class: i > 1 ? 'r' : '', raw: x })))), h('tbody', {}, d.lines.map((l) => h('tr', {}, l.map((x, i) => h('td', { class: i > 1 ? 'r' : '', raw: x }))))))),
