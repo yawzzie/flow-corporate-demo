@@ -24,7 +24,7 @@
   const word = (t) => (t === 'Open' && FC.lang() !== 'en' ? T('Open (status)') : t);      // "Open" on a button is something to do, on a label or a filter it means not finished yet: two words in Malay and Chinese
   const pill = (text, tone) => h('span', { class: 'pill ' + (tone || toneOf(text)) }, word(text));
   const tag = (text, ic) => h('span', { class: 'ftag' }, ic ? icon(ic) : null, text);
-  const demo = (why) => h('span', { class: 'ftag demo', title: why || 'Shown for the demo. It needs setting up before real use.' }, 'Demo only');
+  const demo = (why) => h('span', { class: 'ftag demo', title: why || 'Shown for the demo. It needs setting up before live use.' }, 'Demo only');
   const aiTag = (text) => h('span', { class: 'ftag ai' }, icon('spark'), text || 'Flow AI');
 
   const HUES = ['#1f4ad8', '#0f8f86', '#b45309', '#7c3aed', '#be3d6b', '#0369a1', '#4d7c0f', '#9a3412', '#4338ca', '#0f766e'];
