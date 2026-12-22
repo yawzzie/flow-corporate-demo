@@ -1,6 +1,9 @@
 # Design rules for this site
 
-Follow them in every change.
+Two experiments live side by side:
+
+- **Sign-in page** (experiment 2): every component, background animation or visual is built in the style of Magic UI — animated grid pattern, aurora text, shimmer button, border beam. The site has no React or Tailwind, so the components are faithful plain-CSS rebuilds, not the library itself.
+- **Everything inside the app** (experiment 1): follow the rules below in every change.
 
 - Headings and display text at font-weight 400 to 500, never bold.
 - No arrows on buttons, except the main call to action.

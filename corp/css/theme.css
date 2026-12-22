@@ -143,7 +143,6 @@ dialog.cmd { border-radius: 12px; }
 /* the welcome page: white and grey, WFC blue for the one button */
 .loginhero { background: var(--canvas); border-right: 1px solid var(--line); }
 .loginhero::before, .loginhero::after { display: none; }
-.lhname { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); font-weight: 750; }
 .lheyebrow { letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--muted); }
 .lhic { background: #fff; border: 1px solid var(--line); box-shadow: none; color: var(--blue); }
 
