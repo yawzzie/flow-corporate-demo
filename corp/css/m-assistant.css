@@ -57,6 +57,7 @@
 .home-appr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; } .home-appr > .ix { display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; text-align: left; color: inherit; font-weight: 400; } .home-appr > .ix:hover b { color: var(--blue); } .home-appr > .ix small { color: var(--muted); font-size: 13px; }
 .home-appr .iend { display: grid; justify-items: end; gap: 4px; } .home-appr .iend b { font-size: 15px; font-weight: 680; } .home-appr .iend .pill { font-size: 13px; }
 .home-detail { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; font-size: 13.5px; }
+@media (max-width: 1080px) { .home-need { gap: 7px; padding: 12px 14px 13px; } .home-need .home-nt { font-size: 14.5px; } .home-big { font-size: 22px; } .hero { gap: 14px; } .home-appr { grid-template-columns: auto minmax(0, 1fr) auto; } .home-appr > .fb { grid-column: 2 / -1; justify-self: start; } }
 @media (max-width: 760px) { .home-need { gap: 7px; padding: 13px 14px 14px; } .home-big { font-size: 24px; } .home-appr { grid-template-columns: auto minmax(0, 1fr) auto; } .home-appr > .fb { grid-column: 2 / -1; justify-self: start; } }
 
 /* ---------- Admin ---------- */
